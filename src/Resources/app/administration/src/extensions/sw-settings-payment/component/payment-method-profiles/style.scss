@@ -1,0 +1,23 @@
+.payone-commerce-platform-payment-method-profiles-card {
+    .mt-card__content {
+        padding: 0;
+    }
+
+    .payone-commerce-platform-payment-method-profiles__toolbar {
+        padding: 20px 24px;
+        background-color: var(--color-elevation-surface-sunken);
+        border-bottom: 1px solid var(--color-border-primary-default);
+    }
+
+    .payone-commerce-platform-payment-method-profiles__delete-button {
+        border-color: var(--color-border-critical-default);
+
+        .mt-icon {
+            color: var(--color-icon-critical-default);
+        }
+
+        &.mt-button--disabled {
+            opacity: 0.2;
+        }
+    }
+}

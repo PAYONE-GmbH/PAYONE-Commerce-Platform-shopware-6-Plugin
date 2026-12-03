@@ -1,0 +1,12 @@
+include:
+  - project: 'shopware6/deployment-base'
+    ref: 'docker/7.1'
+    file: '.gitlab-ci-template.yml'
+
+variables:
+  PLUGIN_NAME: PayoneCommercePlatform
+  DISABLE_PAGES: '1'
+  DISABLE_STORE_UPDATE: '1'
+  DISABLE_STORE_UPLOAD: '1'
+  VENDOR_NAME: payone-gmbh
+  PACKAGE_NAME_OVERRIDE: pcp-shopware-6

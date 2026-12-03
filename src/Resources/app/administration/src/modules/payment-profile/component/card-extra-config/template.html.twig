@@ -1,0 +1,448 @@
+{% block payone_commerce_platform_card_extra_config %}
+    {% block payone_commerce_platform_card_extra_config_general_card %}
+        <mt-card
+            position-identifier="payone-commerce-platform-card-extra-config-general-card"
+            :title="$t('payone-commerce-platform.card-extra-config.generalCardTitle')"
+        >
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_card_extra_config_allowed_card_schemes %}
+                    <mt-select
+                        v-model="extraConfig.allowedCardSchemes"
+                        :enableMultiSelection="true"
+                        :options="allowedCardSchemeOptions"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelAllowedCardSchemes')"
+                        :helpText="$t('payone-commerce-platform.card-extra-config.helpAllowedCardSchemes')"
+                    ></mt-select>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_show_cardholder_name %}
+                    <mt-switch
+                        v-model="extraConfig.showCardholderName"
+                        bordered
+                        :label="$t('payone-commerce-platform.card-extra-config.labelShowCardholderName')"
+                    ></mt-switch>
+                {% endblock %}
+            </sw-container>
+
+            {% block payone_commerce_platform_card_extra_config_custom_styling %}
+                <mt-switch
+                    v-model="showCustomStyling"
+                    bordered
+                    :label="$t('payone-commerce-platform.card-extra-config.labelCustomStyling')"
+                    :helpText="$t('payone-commerce-platform.card-extra-config.helpCustomStyling')"
+                ></mt-switch>
+            {% endblock %}
+        </mt-card>
+    {% endblock %}
+
+    {% block payone_commerce_platform_card_extra_config_colors_card %}
+        <mt-card
+            v-if="showCustomStyling"
+            position-identifier="payone-commerce-platform-card-extra-config-colors-card"
+            :title="$t('payone-commerce-platform.card-extra-config.colorsCardTitle')"
+            :helpText="$t('payone-commerce-platform.card-extra-config.helpColorsCard')"
+        >
+            <sw-container columns="repeat(auto-fit, minmax(220px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_card_extra_config_colors_form_bg_color %}
+                    <mt-text-field
+                        v-model="extraConfig.formBgColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFormBgColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_bg_color %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldBgColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldBgColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_border %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldBorder"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldBorder')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_outline %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldOutline"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldOutline')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_label_color %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldLabelColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldLabelColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_placeholder_color %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldPlaceholderColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldPlaceholderColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_text_color %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldTextColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldTextColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_field_error_code_color %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldErrorCodeColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldErrorCodeColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_btn_bg_color %}
+                    <mt-text-field
+                        v-model="extraConfig.btnBgColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelBtnBgColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_btn_text_color %}
+                    <mt-text-field
+                        v-model="extraConfig.btnTextColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelBtnTextColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_btn_border_color %}
+                    <mt-text-field
+                        v-model="extraConfig.btnBorderColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelBtnBorderColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_separator_color %}
+                    <mt-text-field
+                        v-model="extraConfig.separatorColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelSeparatorColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_separator_text_color %}
+                    <mt-text-field
+                        v-model="extraConfig.separatorTextColor"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelSeparatorTextColor')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_input_border_color_default %}
+                    <mt-text-field
+                        v-model="extraConfig.inputBorderColorDefault"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputBorderColorDefault')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_input_border_color_success %}
+                    <mt-text-field
+                        v-model="extraConfig.inputBorderColorSuccess"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputBorderColorSuccess')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_input_border_color_error %}
+                    <mt-text-field
+                        v-model="extraConfig.inputBorderColorError"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputBorderColorError')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_colors_input_focus_outline %}
+                    <mt-text-field
+                        v-model="extraConfig.inputFocusOutline"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputFocusOutline')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        </mt-card>
+    {% endblock %}
+
+    {% block payone_commerce_platform_card_extra_config_layout_card %}
+        <mt-card
+            v-if="showCustomStyling"
+            position-identifier="payone-commerce-platform-card-extra-config-layout-card"
+            :title="$t('payone-commerce-platform.card-extra-config.layoutCardTitle')"
+            :helpText="$t('payone-commerce-platform.card-extra-config.helpLayoutCard')"
+        >
+            <sw-container columns="repeat(auto-fit, minmax(220px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_card_extra_config_layout_form_margin_left %}
+                    <mt-text-field
+                        v-model="extraConfig.formMarginLeft"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFormMarginLeft')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_form_margin_right %}
+                    <mt-text-field
+                        v-model="extraConfig.formMarginRight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFormMarginRight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_font_family %}
+                    <mt-text-field
+                        v-model="extraConfig.fontFamily"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFontFamily')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_font_url %}
+                    <mt-text-field
+                        v-model="extraConfig.fontUrl"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFontUrl')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_border_radius %}
+                    <mt-text-field
+                        v-model="extraConfig.inputBorderRadius"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputBorderRadius')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_padding %}
+                    <mt-text-field
+                        v-model="extraConfig.inputPadding"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputPadding')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_icon_width %}
+                    <mt-text-field
+                        v-model="extraConfig.iconWidth"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelIconWidth')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_icon_padding_right %}
+                    <mt-text-field
+                        v-model="extraConfig.iconPaddingRight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelIconPaddingRight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_field_spacing_vertical %}
+                    <mt-text-field
+                        v-model="extraConfig.fieldSpacingVertical"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelFieldSpacingVertical')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_label_margin_bottom %}
+                    <mt-text-field
+                        v-model="extraConfig.labelMarginBottom"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelLabelMarginBottom')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_margin_bottom %}
+                    <mt-text-field
+                        v-model="extraConfig.inputMarginBottom"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputMarginBottom')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_error_margin_bottom %}
+                    <mt-text-field
+                        v-model="extraConfig.errorMarginBottom"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelErrorMarginBottom')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_button_margin_bottom %}
+                    <mt-text-field
+                        v-model="extraConfig.buttonMarginBottom"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelButtonMarginBottom')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_label_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.labelStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelLabelStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_label_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.labelStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelLabelStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_label_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.labelStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelLabelStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.inputStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.inputStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_input_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.inputStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelInputStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_error_validation_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.errorValidationStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelErrorValidationStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_error_validation_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.errorValidationStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelErrorValidationStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_error_validation_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.errorValidationStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelErrorValidationStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_manual_entry_form_label_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.manualEntryFormLabelStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelManualEntryFormLabelStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_manual_entry_form_label_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.manualEntryFormLabelStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelManualEntryFormLabelStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_manual_entry_form_label_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.manualEntryFormLabelStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelManualEntryFormLabelStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_checkbox_label_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.checkboxLabelStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelCheckboxLabelStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_checkbox_label_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.checkboxLabelStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelCheckboxLabelStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_checkbox_label_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.checkboxLabelStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelCheckboxLabelStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_terms_text_style_font_size %}
+                    <mt-text-field
+                        v-model="extraConfig.termsTextStyleFontSize"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelTermsTextStyleFontSize')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_terms_text_style_font_weight %}
+                    <mt-text-field
+                        v-model="extraConfig.termsTextStyleFontWeight"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelTermsTextStyleFontWeight')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_layout_terms_text_style_font_size_mobile %}
+                    <mt-text-field
+                        v-model="extraConfig.termsTextStyleFontSizeMobile"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelTermsTextStyleFontSizeMobile')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        </mt-card>
+    {% endblock %}
+
+    {% block payone_commerce_platform_card_extra_config_icons_card %}
+        <mt-card
+            v-if="showCustomStyling"
+            position-identifier="payone-commerce-platform-card-extra-config-icons-card"
+            :title="$t('payone-commerce-platform.card-extra-config.iconsCardTitle')"
+        >
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_card_extra_config_use_custom_validation_icons %}
+                    <mt-switch
+                        v-model="extraConfig.useCustomValidationIcons"
+                        bordered
+                        :label="$t('payone-commerce-platform.card-extra-config.labelUseCustomValidationIcons')"
+                    ></mt-switch>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_show_card_brand_icons %}
+                    <mt-switch
+                        v-model="extraConfig.showCardBrandIcons"
+                        bordered
+                        :label="$t('payone-commerce-platform.card-extra-config.labelShowCardBrandIcons')"
+                    ></mt-switch>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_success_icon %}
+                    <mt-text-field
+                        v-if="extraConfig.useCustomValidationIcons"
+                        v-model="extraConfig.successIcon"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelSuccessIcon')"
+                        :helpText="$t('payone-commerce-platform.card-extra-config.helpSuccessIcon')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_card_extra_config_error_icon %}
+                    <mt-text-field
+                        v-if="extraConfig.useCustomValidationIcons"
+                        v-model="extraConfig.errorIcon"
+                        :label="$t('payone-commerce-platform.card-extra-config.labelErrorIcon')"
+                        :helpText="$t('payone-commerce-platform.card-extra-config.helpErrorIcon')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+
+            {% block payone_commerce_platform_card_extra_config_custom_text_config %}
+                <mt-textarea
+                    v-model="extraConfig.customTextConfig"
+                    :label="$t('payone-commerce-platform.card-extra-config.labelCustomTextConfig')"
+                    :helpText="$t('payone-commerce-platform.card-extra-config.helpCustomTextConfig')"
+                ></mt-textarea>
+            {% endblock %}
+        </mt-card>
+    {% endblock %}
+
+{% endblock %}

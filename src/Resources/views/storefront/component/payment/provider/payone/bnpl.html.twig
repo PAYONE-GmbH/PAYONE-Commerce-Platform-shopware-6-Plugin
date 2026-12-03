@@ -1,0 +1,50 @@
+{# Fingerprinting, date of birth and consent of the secured (BNPL) methods. Rendered by pcp-input.html.twig with `pcp` and `formId`. #}
+<div id="pcp-fingerprint"></div>
+
+<label for="pcp-birth" class="form-label">
+    {{ 'payone-commerce-platform.dateOfBirth'|trans|sw_sanitize }}
+</label>
+<input
+    id="pcp-birth"
+    class="form-control mb-2"
+    name="pcpPayment[dateOfBirth]"
+    type="date"
+    required
+    autocomplete="off"
+    form="{{ formId }}"
+>
+
+<div class="form-check">
+    <input
+        id="pcp-bnpl-consent"
+        class="form-check-input"
+        name="pcpPayment[bnplConsent]"
+        type="checkbox"
+        required
+        value="1"
+        form="{{ formId }}"
+    >
+    <label for="pcp-bnpl-consent" class="form-check-label">
+        {{ 'payone-commerce-platform.bnplConsent'|trans|sw_sanitize }}
+    </label>
+</div>
+
+{% if pcp.extra.bnplTermsUrl %}
+    <a
+        href="{{ pcp.extra.bnplTermsUrl }}"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        {{ 'payone-commerce-platform.bnplTerms'|trans|sw_sanitize }}
+    </a>
+{% endif %}
+
+{% if pcp.extra.bnplPrivacyUrl %}
+    <a
+        href="{{ pcp.extra.bnplPrivacyUrl }}"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        {{ 'payone-commerce-platform.bnplPrivacy'|trans|sw_sanitize }}
+    </a>
+{% endif %}

@@ -1,0 +1,255 @@
+name: Release
+
+# A push to release/X.Y.Z in the PAYONE repository releases version X.Y.Z. In a fork only the tests run:
+#   1. check  : version from the branch name, tag not taken, main can be fast-forwarded, changelog section exists
+#   2. test   : the CI (ci.yml)
+#   3. publish: waits for approval (environment "release"), builds the storefront and administration assets, sets
+#               "version" in composer.json, generates CHANGELOG.md and CHANGELOG_de-DE.md, commits all of it
+#               ("Release X.Y.Z"), fast-forwards main to that commit and creates the tag X.Y.Z (one atomic push)
+#   4. package: builds the plugin ZIP from the tag
+#   5. release: creates the GitHub release with the ZIP and the changelog section
+#
+# Everything runs in this workflow: a tag pushed with the workflow token starts no other workflow. Packagist reads the
+# tag, so assets and version have to be part of the tagged commit.
+#
+# Safeguard: a push only runs check and test. Nothing is committed, tagged or released before someone approves the
+# publish job. This needs the environment "release" with required reviewers in the repository settings (Settings >
+# Environments); without that protection GitHub runs the job without asking.
+on:
+  push:
+    branches:
+      - 'release/[0-9]+.[0-9]+.[0-9]+'
+      - 'release/[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  SHOPWARE_CLI_IMAGE: ghcr.io/shopware/shopware-cli:0.22.1
+
+jobs:
+  check:
+    name: Check release
+    # Releases only in the PAYONE repository, never in forks. All later jobs need this one and are skipped with it.
+    if: github.repository == 'PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # All branches and tags: main and the existing tags are checked below, the changelog dates come from tags.
+          fetch-depth: 0
+
+      - name: Check version, tag and main
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#release/}"
+
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::${GITHUB_REF_NAME} does not end in a SemVer version."
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/${version}" > /dev/null || git rev-parse -q --verify "refs/tags/v${version}" > /dev/null; then
+            echo "::error::The tag ${version} already exists. Use a new version for a new release."
+            exit 1
+          fi
+
+          # main is only fast-forwarded, never rewritten: the release branch has to contain main.
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main is not contained in ${GITHUB_REF_NAME}. Base the release branch on the current main."
+            exit 1
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      # Fails early if the English or German changelog has no section for the version (pre-releases fall back to X.Y.Z).
+      - name: Check changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          scripts/generate-changelog.sh
+          scripts/changelog-section.sh "$VERSION" > /dev/null
+          CHANGELOG_FILE=CHANGELOG_de-DE.md scripts/changelog-section.sh "$VERSION" > /dev/null
+
+  # Runs everywhere, also in forks (no dependency on check): only the jobs that write or publish are limited to the
+  # PAYONE repository.
+  test:
+    name: Test
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Commit, tag and push
+    needs: [ check, test ]
+    # Second guard for a job with write access: never in a fork
+    if: github.repository == 'PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin'
+    # Approval by the required reviewers of this environment before anything is written
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      # No credentials in .git/config while the build (npm install) runs; the token is only used for the push.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The approval may come long after the push: release only the commit that was checked and tested, and only if
+      # the version is still free.
+      - name: Check that branch and tag are unchanged
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          head="$(git ls-remote "$remote" "refs/heads/${GITHUB_REF_NAME}" | cut -f1)"
+
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::error::${GITHUB_REF_NAME} has moved since this run started (now ${head:-deleted}). The run of the newer push releases it."
+            exit 1
+          fi
+
+          if [ -n "$(git ls-remote --tags "$remote" "refs/tags/${VERSION}" "refs/tags/v${VERSION}")" ]; then
+            echo "::error::The tag ${VERSION} exists by now."
+            exit 1
+          fi
+
+      # Storefront (webpack, with the PCP client SDK from src/Resources/app/storefront/package.json) and administration
+      # (Vite). shopware-cli builds against the lowest Shopware version composer.json allows (6.7.0.0); the build is
+      # reproducible. Output: src/Resources/app/storefront/dist and src/Resources/public/administration.
+      - name: Build storefront and administration assets
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/ext" -w /ext "$SHOPWARE_CLI_IMAGE" extension build /ext
+
+      # No source maps in the release. shopware-cli also writes the Vite manifest of the core Storefront bundle into
+      # src/Storefront (by-product). The container wrote the files as root.
+      - name: Remove source maps and build by-products
+        run: |
+          sudo find src/Resources/public src/Resources/app/storefront/dist -name '*.map' -delete
+          sudo rm -rf src/Storefront
+          sudo chown -R "$(id -u):$(id -g)" src/Resources/public src/Resources/app/storefront/dist
+
+      - name: Set the version in composer.json
+        run: |
+          jq --arg version "$VERSION" '.version = $version' composer.json > composer.json.tmp
+          mv composer.json.tmp composer.json
+
+      # Root changelogs from changelog/<language>/*.md; the released version gets today's date (= the tag's date).
+      - name: Generate changelogs
+        run: RELEASE_VERSION="$VERSION" RELEASE_DATE="$(date -u +%F)" scripts/generate-changelog.sh
+
+      - name: Commit and tag
+        id: commit
+        run: |
+          test -f src/Resources/app/storefront/dist/storefront/js/payone-commerce-platform/payone-commerce-platform.js
+          test -f src/Resources/public/administration/.vite/entrypoints.json
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add composer.json CHANGELOG.md CHANGELOG_de-DE.md
+          git add -A src/Resources/app/storefront/dist src/Resources/public/administration
+
+          # Version and assets may already be up to date (e.g. committed in the development repository)
+          if ! git diff --cached --quiet; then
+            git commit -m "Release ${VERSION}"
+          fi
+
+          git tag -a "$VERSION" -m "Release ${VERSION}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # One atomic push: main (fast-forward only, no force), the release branch and the tag, or nothing. Pushes with
+      # the workflow token start no further workflow runs.
+      - name: Push main, release branch and tag
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git push --atomic "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/main" "HEAD:refs/heads/${GITHUB_REF_NAME}" "refs/tags/${VERSION}"
+
+  package:
+    name: Build plugin ZIP
+    needs: [ check, publish ]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.publish.outputs.sha }}
+          persist-credentials: false
+
+      # The changelogs, assets and version are part of the tagged commit
+      - name: Build plugin ZIP
+        run: |
+          pack="$RUNNER_TEMP/pack/PayoneCommercePlatform"
+
+          mkdir -p "$pack" "$RUNNER_TEMP/dist"
+          cp -r src composer.json LICENSE INTEGRATION.md CHANGELOG.md CHANGELOG_de-DE.md "$pack/"
+
+          # Without the built assets the plugin has no storefront and administration code
+          test -f "$pack/src/Resources/app/storefront/dist/storefront/js/payone-commerce-platform/payone-commerce-platform.js"
+          test -f "$pack/src/Resources/public/administration/.vite/entrypoints.json"
+          (cd "$RUNNER_TEMP/pack" && zip -qr "$RUNNER_TEMP/dist/PayoneCommercePlatform-${VERSION}.zip" PayoneCommercePlatform)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin-zip
+          path: ${{ runner.temp }}/dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Create release
+    needs: [ check, publish, package ]
+    # Second guard for a job with write access: never in a fork
+    if: github.repository == 'PAYONE-GmbH/PAYONE-Commerce-Platform-shopware-6-Plugin'
+    runs-on: ubuntu-latest
+    # Runs no third-party actions with write access.
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.publish.outputs.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            /CHANGELOG.md
+            scripts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin-zip
+          path: ${{ runner.temp }}/dist
+
+      # From the CHANGELOG.md committed in the release commit
+      - name: Extract release notes
+        run: scripts/changelog-section.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          flags=()
+
+          if [[ "$VERSION" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+
+          gh release create "$VERSION" "$RUNNER_TEMP"/dist/*.zip \
+            --verify-tag \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${flags[@]}"

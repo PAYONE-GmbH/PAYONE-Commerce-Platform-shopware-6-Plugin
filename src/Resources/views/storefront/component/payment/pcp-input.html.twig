@@ -1,0 +1,40 @@
+{% set pcp = page.extensions.pcp %}
+
+{% if pcp %}
+    {% set formId = pcpForm|default('confirmOrderForm') %}
+    {% set unavailableSnippet = pcp.unavailableSnippet|default('payone-commerce-platform.paymentUnavailable') %}
+
+    <div
+        class="mt-3"
+        data-pcp-payment
+        data-pcp-form="{{ formId }}"
+        data-pcp-payment-options="{{ pcp.serialized|escape('html_attr') }}"
+    >
+        <div
+            class="alert alert-danger"
+            role="alert"
+            data-pcp-error
+            {% if not pcp.unavailable %}hidden{% endif %}
+        >
+            {{ unavailableSnippet|trans|sw_sanitize }}
+        </div>
+
+        <noscript>
+            <div class="alert alert-warning">
+                {{ 'payone-commerce-platform.javascriptRequired'|trans|sw_sanitize }}
+            </div>
+        </noscript>
+
+        <input
+            type="hidden"
+            name="pcpPayment[csrf]"
+            value="{{ pcp.csrf }}"
+            form="{{ formId }}"
+        >
+
+        {# The payment handler names the partials of its provider, see AbstractPcpPaymentHandler::storefrontFormTemplates(). #}
+        {% for template in pcp.formTemplates|default([]) %}
+            {% sw_include template %}
+        {% endfor %}
+    </div>
+{% endif %}

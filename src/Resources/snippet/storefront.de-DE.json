@@ -1,0 +1,22 @@
+{
+    "payone-commerce-platform": {
+        "paymentUnavailable": "Die Zahlungsart ist momentan nicht verfügbar. Bitte wähle eine andere Zahlungsart.",
+        "paymentConfigurationUnavailable": "Diese Zahlungsart ist noch nicht vollständig eingerichtet. Bitte wähle eine andere Zahlungsart.",
+        "javascriptRequired": "Bitte aktiviere JavaScript, um diese Zahlungsart zu verwenden.",
+        "iban": "IBAN",
+        "accountHolder": "Kontoinhaber",
+        "mandate": "Ich ermächtige den Zahlungsempfänger, diese Zahlung per SEPA-Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die Lastschrift einzulösen. Innerhalb von acht Wochen kann ich die Erstattung des belasteten Betrags verlangen. Es gelten die Bedingungen meines Kreditinstituts.",
+        "creditorId": "Gläubiger-ID",
+        "dateOfBirth": "Geburtsdatum",
+        "bnplConsent": "Ich stimme den Bedingungen und der Bonitätsprüfung für diese Zahlungsart zu.",
+        "bnplTerms": "Zahlungsbedingungen",
+        "bnplPrivacy": "Datenschutzhinweise",
+        "paymentPending": "Deine Zahlung wird noch geprüft. Bitte löse keine weitere Zahlung aus. Der Status wird automatisch aktualisiert.",
+        "paymentConfirmed": "Deine Zahlung wurde bestätigt.",
+        "paymentFailed": "Deine Zahlung wurde nicht bestätigt. Bitte prüfe den Status in deinem Kundenkonto."
+    },
+    "error": {
+        "CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR": "Deine Zahlungsdaten konnten nicht validiert werden. Bitte kontrolliere deine Eingaben und versuche es erneut.",
+        "CHECKOUT__ASYNC_PAYMENT_PROCESS_INTERRUPTED": "Deine Zahlung konnte nicht abgeschlossen werden. Bitte wähle eine andere Zahlungsart oder versuche es erneut."
+    }
+}

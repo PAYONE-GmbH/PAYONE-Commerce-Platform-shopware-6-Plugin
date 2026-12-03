@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/platform/master/src/Core/System/SystemConfig/Schema/config.xsd"
+>
+    <card>
+        <title>Configuration</title>
+        <title lang="de-DE">Konfiguration</title>
+
+        <input-field type="bool">
+            <name>active</name>
+            <label>Active in this sales channel</label>
+            <label lang="de-DE">Aktiv in diesem Verkaufskanal</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>minimumLogLevel</name>
+            <label>Minimum log level</label>
+            <label lang="de-DE">Minimum Log-Level</label>
+            <helpText>From which log level should be logged?</helpText>
+            <helpText lang="de-DE">Ab welchem Log-Level soll geloggt werden?</helpText>
+            <defaultValue>100</defaultValue>
+            <options>
+                <option>
+                    <id>100</id>
+                    <name>Debug</name>
+                    <name lang="de-DE">Debug</name>
+                </option>
+                <option>
+                    <id>200</id>
+                    <name>Info</name>
+                    <name lang="de-DE">Info</name>
+                </option>
+                <option>
+                    <id>250</id>
+                    <name>Notice</name>
+                    <name lang="de-DE">Notiz</name>
+                </option>
+                <option>
+                    <id>300</id>
+                    <name>Warning</name>
+                    <name lang="de-DE">Warnung</name>
+                </option>
+                <option>
+                    <id>400</id>
+                    <name>Error</name>
+                    <name lang="de-DE">Fehler</name>
+                </option>
+                <option>
+                    <id>500</id>
+                    <name>Critical</name>
+                    <name lang="de-DE">Kritisch</name>
+                </option>
+                <option>
+                    <id>550</id>
+                    <name>Alert</name>
+                    <name lang="de-DE">Alarm</name>
+                </option>
+                <option>
+                    <id>600</id>
+                    <name>Emergency</name>
+                    <name lang="de-DE">Notfall</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>keepLogsDays</name>
+            <label>Keep logs for</label>
+            <label lang="de-DE">Logs aufbewahren für</label>
+            <helpText>Log entries older than this number of days will be automatically deleted. Choose "Forever" to keep all logs.</helpText>
+            <helpText lang="de-DE">Log-Einträge älter als diese Anzahl von Tagen werden automatisch gelöscht. Wählen Sie "Für immer", um alle Logs zu behalten.</helpText>
+            <defaultValue>30</defaultValue>
+            <options>
+                <option>
+                    <id>forever</id>
+                    <name>Forever</name>
+                    <name lang="de-DE">Für immer</name>
+                </option>
+                <option>
+                    <id>30</id>
+                    <name>30 days</name>
+                    <name lang="de-DE">30 Tage</name>
+                </option>
+                <option>
+                    <id>60</id>
+                    <name>60 days</name>
+                    <name lang="de-DE">60 Tage</name>
+                </option>
+                <option>
+                    <id>90</id>
+                    <name>90 days</name>
+                    <name lang="de-DE">90 Tage</name>
+                </option>
+                <option>
+                    <id>120</id>
+                    <name>120 days</name>
+                    <name lang="de-DE">120 Tage</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="bool">
+            <name>updateCheck</name>
+            <label>Check for updates</label>
+            <label lang="de-DE">Auf Updates prüfen</label>
+            <helpText>Once a day, the plugin asks Packagist and GitHub whether a newer version is available and shows a notice in the administration. No shop data is sent.</helpText>
+            <helpText lang="de-DE">Das Plugin fragt einmal täglich bei Packagist und GitHub nach, ob eine neuere Version verfügbar ist, und zeigt dann einen Hinweis in der Administration an. Es werden keine Shopdaten übertragen.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+
+    <card>
+        <title>General</title>
+        <title lang="de-DE">Allgemein</title>
+
+        <input-field type="single-select">
+            <name>environment</name>
+            <label>Environment</label>
+            <label lang="de-DE">Umgebung</label>
+            <helpText>Which credentials are actually used to process real orders (buy/capture/refund). The "Test connection" buttons on payment profiles can always test either environment regardless of this setting.</helpText>
+            <helpText lang="de-DE">Legt fest, welche Zugangsdaten für echte Bestellungen (Kauf/Capture/Rückerstattung) verwendet werden. Die „Verbindung testen“-Buttons in den Zahlungsprofilen können unabhängig von dieser Einstellung immer beide Umgebungen testen.</helpText>
+            <defaultValue>test</defaultValue>
+            <options>
+                <option>
+                    <id>test</id>
+                    <name>Test</name>
+                    <name lang="de-DE">Test</name>
+                </option>
+                <option>
+                    <id>live</id>
+                    <name>Live</name>
+                    <name lang="de-DE">Live</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field>
+            <name>merchantId</name>
+            <label>Merchant ID</label>
+            <helpText>Your PAYONE Merchant ID. This is the same for both the live and test system — only the API key/secret below differ per environment.</helpText>
+            <helpText lang="de-DE">Ihre PAYONE Merchant ID. Diese ist für Live- und Testsystem identisch – nur API-Schlüssel/-Secret unten unterscheiden sich je Umgebung.</helpText>
+        </input-field>
+
+        <input-field type="single-select">
+            <name>authorizationMethod</name>
+            <label>Authorization method</label>
+            <label lang="de-DE">Autorisierungsmethode</label>
+            <helpText>Default authorization method used for payment profiles that do not override it.</helpText>
+            <helpText lang="de-DE">Standard-Autorisierungsmethode für Zahlungsprofile, die diese nicht überschreiben.</helpText>
+            <defaultValue>preauthorization</defaultValue>
+            <options>
+                <option>
+                    <id>preauthorization</id>
+                    <name>Pre-authorization</name>
+                    <name lang="de-DE">Vorautorisierung</name>
+                </option>
+                <option>
+                    <id>authorization</id>
+                    <name>Authorization</name>
+                    <name lang="de-DE">Autorisierung</name>
+                </option>
+            </options>
+        </input-field>
+
+        <input-field type="bool">
+            <name>saveUserEnteredDataToCustomer</name>
+            <label>Save user entered data to customer</label>
+            <label lang="de-DE">Vom Kunden eingegebene Daten im Kundenaccount speichern</label>
+            <helpText>When activated, the data entered by the customer into the fields provided by PAYONE will be saved in the customer account, allowing them to be directly reused for future orders.</helpText>
+            <helpText lang="de-DE">Wenn aktiviert, werden die Daten, welche der Kunde in die von PAYONE bereitgestellten Felder, eingibt, in den Kundenaccount gespeichert, sodass diese bei weiteren Bestellungen direkt wiederverwendet werden können.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>submitOrderLineItems</name>
+            <label>Send order line-items to gateway</label>
+            <label lang="de-DE">Bestellpositionen übermitteln</label>
+            <helpText>If activated, all order line-items are submitted to the PAYONE gateway. This enables the generation of invoices through PAYONE.</helpText>
+            <helpText lang="de-DE">Wenn aktiviert, werden alle Bestellpositionen an das PAYONE-Gateway übermittelt. Dadurch ist es möglich, Rechnungen direkt über PAYONE zu erstellen.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>PAYONE Credentials (Live)</title>
+        <title lang="de-DE">PAYONE Zugangsdaten (Live)</title>
+
+        <input-field>
+            <name>apiKey</name>
+            <label>API key</label>
+            <label lang="de-DE">API-Schlüssel</label>
+            <helpText>Used for real orders. Test it from any payment profile's detail page.</helpText>
+            <helpText lang="de-DE">Wird für echte Bestellungen verwendet. Testen Sie ihn über die Detailseite eines beliebigen Zahlungsprofils.</helpText>
+        </input-field>
+
+        <input-field type="password">
+            <name>apiSecret</name>
+            <label>API secret</label>
+            <label lang="de-DE">API-Secret</label>
+            <helpText>Administrators who may read the system configuration (privilege system_config:read, included in many standard roles) can read this secret and use it to access the PAYONE API. Grant that privilege only to users who may also access your PAYONE account. Payment profiles with their own secret are not affected.</helpText>
+            <helpText lang="de-DE">Wer in der Administration die Systemkonfiguration lesen darf (Recht system_config:read, in vielen Standardrollen enthalten), kann dieses Secret auslesen und damit auf die PAYONE-API zugreifen. Vergeben Sie dieses Recht nur an Personen, die auch Zugriff auf Ihr PAYONE-Konto haben dürfen. Zahlungsprofile mit eigenem Secret sind davon nicht betroffen.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>PAYONE Credentials (Test)</title>
+        <title lang="de-DE">PAYONE Zugangsdaten (Test)</title>
+
+        <input-field>
+            <name>testApiKey</name>
+            <label>API key</label>
+            <label lang="de-DE">API-Schlüssel</label>
+            <helpText>Used together with the Merchant ID above to test connectivity against PAYONE's test system. Never used for real orders. Test it from the dropdown next to the "Test connection" button on any payment profile's detail page.</helpText>
+            <helpText lang="de-DE">Wird zusammen mit der Merchant ID oben verwendet, um die Verbindung zum PAYONE-Testsystem zu prüfen. Wird nie für echte Bestellungen verwendet. Testen Sie ihn über das Dropdown neben dem Button „Verbindung testen“ auf der Detailseite eines beliebigen Zahlungsprofils.</helpText>
+        </input-field>
+
+        <input-field type="password">
+            <name>testApiSecret</name>
+            <label>API secret</label>
+            <label lang="de-DE">API-Secret</label>
+            <helpText>Administrators who may read the system configuration (privilege system_config:read, included in many standard roles) can read this secret and use it to access the PAYONE API. Grant that privilege only to users who may also access your PAYONE account. Payment profiles with their own secret are not affected.</helpText>
+            <helpText lang="de-DE">Wer in der Administration die Systemkonfiguration lesen darf (Recht system_config:read, in vielen Standardrollen enthalten), kann dieses Secret auslesen und damit auf die PAYONE-API zugreifen. Vergeben Sie dieses Recht nur an Personen, die auch Zugriff auf Ihr PAYONE-Konto haben dürfen. Zahlungsprofile mit eigenem Secret sind davon nicht betroffen.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Status Mapping</title>
+        <title lang="de-DE">Statusmapping</title>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusAppointed</name>
+            <label>Transition for APPOINTED</label>
+            <label lang="de-DE">Statuswechsel für APPOINTED</label>
+            <defaultValue>reopen</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusCapture</name>
+            <label>Transition for CAPTURE</label>
+            <label lang="de-DE">Statuswechsel für CAPTURE</label>
+            <defaultValue>paid</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusPartialCapture</name>
+            <label>Transition for PARTIAL_CAPTURE</label>
+            <label lang="de-DE">Statuswechsel für PARTIAL_CAPTURE</label>
+            <defaultValue>paid_partially</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusPaid</name>
+            <label>Transition for PAID</label>
+            <label lang="de-DE">Statuswechsel für PAID</label>
+            <defaultValue>paid</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusUnderpaid</name>
+            <label>Transition for UNDERPAID</label>
+            <label lang="de-DE">Statuswechsel für UNDERPAID</label>
+            <defaultValue>paid_partially</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusCancelation</name>
+            <label>Transition for CANCELLATION</label>
+            <label lang="de-DE">Statuswechsel für CANCELLATION</label>
+            <defaultValue>cancel</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusRefund</name>
+            <label>Transition for REFUND</label>
+            <label lang="de-DE">Statuswechsel für REFUND</label>
+            <defaultValue>refund</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusPartialRefund</name>
+            <label>Transition for PARTIAL_REFUND</label>
+            <label lang="de-DE">Statuswechsel für PARTIAL_REFUND</label>
+            <defaultValue>refund_partially</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusDebit</name>
+            <label>Transition for DEBIT</label>
+            <label lang="de-DE">Statuswechsel für DEBIT</label>
+            <defaultValue>paid</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusReminder</name>
+            <label>Transition for REMINDER</label>
+            <label lang="de-DE">Statuswechsel für REMINDER</label>
+            <defaultValue>remind</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusVauthorization</name>
+            <label>Transition for VAuthorization</label>
+            <label lang="de-DE">Statuswechsel für VAuthorization</label>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusVsettlement</name>
+            <label>Transition for VSettlement</label>
+            <label lang="de-DE">Statuswechsel für VSettlement</label>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusTransfer</name>
+            <label>Transition for TRANSFER</label>
+            <label lang="de-DE">Statuswechsel für TRANSFER</label>
+            <defaultValue>cancel</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusInvoice</name>
+            <label>Transition for INVOICE</label>
+            <label lang="de-DE">Statuswechsel für INVOICE</label>
+            <defaultValue>paid</defaultValue>
+        </component>
+
+        <component name="payone-commerce-platform-status-transition-select">
+            <name>statusFailed</name>
+            <label>Transition for FAILED</label>
+            <label lang="de-DE">Statuswechsel für FAILED</label>
+            <defaultValue>cancel</defaultValue>
+        </component>
+    </card>
+    <card>
+        <title>Aftersales &amp; Click &amp; Collect</title>
+        <title lang="de-DE">Aftersales &amp; Click &amp; Collect</title>
+
+        <input-field type="bool">
+            <name>automaticAftersales</name>
+            <label>Synchronize delivery, cancellation and returns</label>
+            <label lang="de-DE">Versand, Storno und Retouren übertragen</label>
+            <helpText>Captures, cancellations and refunds are sent to PAYONE when an order or delivery changes state. Users who may only change the delivery state (order_delivery:update) can thereby move money, which in the order's PAYONE tab requires the order and transaction permissions.</helpText>
+            <helpText lang="de-DE">Captures, Stornos und Erstattungen werden an PAYONE gesendet, wenn sich der Status einer Bestellung oder Lieferung ändert. Benutzer, die nur den Lieferstatus ändern dürfen (order_delivery:update), können damit Geld bewegen, wofür im PAYONE-Tab der Bestellung die Rechte für Bestellung und Transaktion nötig sind.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <component name="sw-entity-multi-id-select">
+            <name>pickupShippingMethodIds</name>
+            <entity>shipping_method</entity>
+            <label>Click &amp; Collect shipping methods</label>
+            <label lang="de-DE">Versandarten für Click &amp; Collect</label>
+        </component>
+    </card>
+</config>

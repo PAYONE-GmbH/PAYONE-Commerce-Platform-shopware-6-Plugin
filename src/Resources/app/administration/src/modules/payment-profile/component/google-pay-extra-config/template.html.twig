@@ -1,0 +1,47 @@
+{% block payone_commerce_platform_google_pay_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-google-pay-extra-config-card"
+        :title="$t('payone-commerce-platform.google-pay-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_google_pay_extra_config_identity_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_google_pay_extra_config_merchant_id %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantId"
+                        :label="$t('payone-commerce-platform.google-pay-extra-config.labelMerchantId')"
+                        :helpText="$t('payone-commerce-platform.google-pay-extra-config.helpMerchantId')"
+                        :error="extraConfigErrors.merchantId"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_google_pay_extra_config_merchant_name %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantName"
+                        :label="$t('payone-commerce-platform.google-pay-extra-config.labelMerchantName')"
+                        :helpText="$t('payone-commerce-platform.google-pay-extra-config.helpMerchantName')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_google_pay_extra_config_button_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_google_pay_extra_config_button_color %}
+                    <mt-select
+                        v-model="extraConfig.buttonColor"
+                        :options="buttonColorOptions"
+                        :label="$t('payone-commerce-platform.google-pay-extra-config.labelButtonColor')"
+                    ></mt-select>
+                {% endblock %}
+
+                {% block payone_commerce_platform_google_pay_extra_config_button_type %}
+                    <mt-select
+                        v-model="extraConfig.buttonType"
+                        :options="buttonTypeOptions"
+                        :label="$t('payone-commerce-platform.google-pay-extra-config.labelButtonType')"
+                    ></mt-select>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

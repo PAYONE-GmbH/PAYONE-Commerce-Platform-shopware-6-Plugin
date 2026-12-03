@@ -1,0 +1,258 @@
+{% block payone_payment_profile_detail_base %}
+    <div class="payone-payment-profile-detail-base">
+        {% block payone_payment_profile_detail_base_identity_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-base-identity-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.base.identityCardTitle')"
+                :isLoading="isLoading"
+            >
+                {% block payone_payment_profile_detail_base_payment_method_detail_link %}
+                    <template #headerRight>
+                        <mt-link
+                            v-if="profile.paymentMethodId"
+                            :to="{ name: 'sw.settings.payment.detail', params: { id: profile.paymentMethodId } }"
+                            variant="primary"
+                            type="internal"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.linkPaymentMethodDetail') }}
+                        </mt-link>
+                    </template>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_base_identity_row %}
+                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                        {% block payone_payment_profile_detail_base_payment_method %}
+                            <sw-entity-single-select
+                                :value="profile.paymentMethodId"
+                                @update:value="onPaymentMethodChange($event)"
+                                entity="payment_method"
+                                labelProperty="name"
+                                :criteria="paymentMethodCriteria"
+                                :disabled="!isCreateMode"
+                                :error="paymentProfileCombinationError"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelPaymentMethod')"
+                                :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpPaymentMethod')"
+                                required
+                            ></sw-entity-single-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_sales_channel %}
+                            <sw-entity-single-select
+                                class="pcp-payment-profile-detail-base-sales-channel-select"
+                                :value="profile.salesChannelId"
+                                @update:value="onSalesChannelChange($event)"
+                                entity="sales_channel"
+                                labelProperty="name"
+                                :resetOption="$t('payone-commerce-platform.payment-profile.detail.optionAllSalesChannels')"
+                                :error="paymentProfileCombinationError"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.labelSalesChannel')"
+                            ></sw-entity-single-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_active %}
+                            <mt-switch
+                                v-model="profile.active"
+                                bordered
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelActive')"
+                            ></mt-switch>
+                        {% endblock %}
+                    </sw-container>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_base_technical_name %}
+                    <mt-text-field
+                        v-model="profile.technicalName"
+                        :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTechnicalName')"
+                        :disabled="true"
+                        :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpTechnicalName')"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_base_merchant_id %}
+                    <div v-pcp-no-autofill>
+                        <mt-text-field
+                            v-model="merchantIdInput"
+                            :placeholder="pluginDefault('merchantId')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelMerchantId')"
+                            :helpText="$t('payone-commerce-platform.payment-profile.detail.base.helpMerchantId', { value: escapeHtml(credentialValueLabel('merchantId')) })"
+                        ></mt-text-field>
+                    </div>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_base_authorization_row %}
+                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                        {% block payone_payment_profile_detail_base_authorization_method %}
+                            <mt-select
+                                v-model="profile.authorizationMethod"
+                                :options="authorizationMethodOptions"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelAuthorizationMethod')"
+                            ></mt-select>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_base_provide_narrative_text %}
+                            <mt-switch
+                                v-model="profile.provideNarrativeText"
+                                bordered
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelProvideNarrativeText')"
+                            ></mt-switch>
+                        {% endblock %}
+                    </sw-container>
+                {% endblock %}
+            </mt-card>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_base_extra_config %}
+            <component
+                v-if="extraConfigComponentName"
+                :is="extraConfigComponentName"
+                :extra-config="profile.extraConfig"
+                :extra-config-errors="extraConfigErrors"
+                :profile-id="profile.isNew() ? null : profile.id"
+            ></component>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_base_credentials_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-base-credentials-card"
+                v-pcp-no-autofill
+                :title="$t('payone-commerce-platform.payment-profile.detail.base.credentialsCardTitle')"
+            >
+                {% block payone_payment_profile_detail_base_credentials_test_connection %}
+                    <template #headerRight>
+                        <payone-commerce-platform-test-connection-button
+                            :merchant-id="effectiveCredential('merchantId')"
+                            :api-key="effectiveCredential('apiKey')"
+                            :api-secret="effectiveCredential('apiSecret')"
+                            environment="live"
+                            :payment-method-id="profile.paymentMethodId"
+                            :sales-channel-id="profile.salesChannelId"
+                        ></payone-commerce-platform-test-connection-button>
+                    </template>
+                {% endblock %}
+
+                <mt-banner variant="info">
+                    {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfo') }}
+
+                    {% block payone_payment_profile_detail_base_credentials_inherit_values %}
+                        <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiKey') }}: {{ credentialValueLabel('apiKey') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret') }}: {{ secretValueLabel('apiSecret') }}</li>
+                        </ul>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_credentials_inherit_link %}
+                        <a
+                            class="pcp-payment-profile-detail-base-credentials-inherit-link"
+                            :href="pluginConfigLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfoLink') }}
+                        </a>
+                    {% endblock %}
+                </mt-banner>
+
+                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                    {% block payone_payment_profile_detail_base_api_key %}
+                        <mt-text-field
+                            v-model="apiKeyInput"
+                            :placeholder="pluginDefault('apiKey')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiKey')"
+                        ></mt-text-field>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_api_secret %}
+                        <div>
+                            <mt-password-field
+                                v-model="apiSecretInput"
+                                :placeholder="secretPlaceholder('apiSecret')"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelApiSecret')"
+                            ></mt-password-field>
+
+                            <mt-button
+                                v-if="secretStored('apiSecret')"
+                                size="small"
+                                variant="secondary"
+                                @click="onResetSecret('apiSecret')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.base.resetSecret') }}
+                            </mt-button>
+                        </div>
+                    {% endblock %}
+                </sw-container>
+            </mt-card>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_base_test_credentials_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-base-test-credentials-card"
+                v-pcp-no-autofill
+                :title="$t('payone-commerce-platform.payment-profile.detail.base.testCredentialsCardTitle')"
+            >
+                {% block payone_payment_profile_detail_base_test_credentials_test_connection %}
+                    <template #headerRight>
+                        <payone-commerce-platform-test-connection-button
+                            :merchant-id="effectiveCredential('merchantId')"
+                            :api-key="effectiveCredential('testApiKey')"
+                            :api-secret="effectiveCredential('testApiSecret')"
+                            environment="test"
+                            :payment-method-id="profile.paymentMethodId"
+                            :sales-channel-id="profile.salesChannelId"
+                        ></payone-commerce-platform-test-connection-button>
+                    </template>
+                {% endblock %}
+
+                <mt-banner variant="info">
+                    {{ $t('payone-commerce-platform.payment-profile.detail.base.testCredentialsInheritInfo') }}
+
+                    {% block payone_payment_profile_detail_base_test_credentials_inherit_values %}
+                        <ul class="pcp-payment-profile-detail-base-credentials-inherit-values">
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiKey') }}: {{ credentialValueLabel('testApiKey') }}</li>
+                            <li>{{ $t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret') }}: {{ secretValueLabel('testApiSecret') }}</li>
+                        </ul>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_test_credentials_inherit_link %}
+                        <a
+                            class="pcp-payment-profile-detail-base-credentials-inherit-link"
+                            :href="pluginConfigLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {{ $t('payone-commerce-platform.payment-profile.detail.base.credentialsInheritInfoLink') }}
+                        </a>
+                    {% endblock %}
+                </mt-banner>
+
+                <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                    {% block payone_payment_profile_detail_base_test_api_key %}
+                        <mt-text-field
+                            v-model="testApiKeyInput"
+                            :placeholder="pluginDefault('testApiKey')"
+                            :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiKey')"
+                        ></mt-text-field>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_detail_base_test_api_secret %}
+                        <div>
+                            <mt-password-field
+                                v-model="testApiSecretInput"
+                                :placeholder="secretPlaceholder('testApiSecret')"
+                                :label="$t('payone-commerce-platform.payment-profile.detail.base.labelTestApiSecret')"
+                            ></mt-password-field>
+
+                            <mt-button
+                                v-if="secretStored('testApiSecret')"
+                                size="small"
+                                variant="secondary"
+                                @click="onResetSecret('testApiSecret')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.base.resetSecret') }}
+                            </mt-button>
+                        </div>
+                    {% endblock %}
+                </sw-container>
+            </mt-card>
+        {% endblock %}
+    </div>
+{% endblock %}

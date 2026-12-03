@@ -1,0 +1,24 @@
+{% block payone_commerce_platform_paypal_v2_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-paypal-v2-extra-config-card"
+        :title="$t('payone-commerce-platform.paypal-v2-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_paypal_v2_extra_config_address_selection_at_paypal %}
+            <mt-switch
+                v-model="extraConfig.addressSelectionAtPayPal"
+                bordered
+                :label="$t('payone-commerce-platform.paypal-v2-extra-config.labelAddressSelectionAtPayPal')"
+                :helpText="$t('payone-commerce-platform.paypal-v2-extra-config.helpAddressSelectionAtPayPal')"
+            ></mt-switch>
+        {% endblock %}
+
+        {% block payone_commerce_platform_paypal_v2_extra_config_java_script_sdk_flow %}
+            <mt-switch
+                v-model="extraConfig.javaScriptSdkFlow"
+                bordered
+                :label="$t('payone-commerce-platform.paypal-v2-extra-config.labelJavaScriptSdkFlow')"
+                :helpText="$t('payone-commerce-platform.paypal-v2-extra-config.helpJavaScriptSdkFlow')"
+            ></mt-switch>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

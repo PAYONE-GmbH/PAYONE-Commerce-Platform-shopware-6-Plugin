@@ -1,0 +1,11 @@
+{# Container of the PAYONE hosted card form. Rendered by pcp-input.html.twig with `pcp` and `formId`. #}
+{#
+    The card form only starts loading PAYONE's tokenizer script and iframe once our token request is done.
+    Opening the connections now lets that wait overlap with the token request.
+#}
+{% set pcpTokenizationHost = pcp.mode == 'live' ? 'tokenization.secure.payone.com' : 'preprod.tokenization.secure.payone.com' %}
+<link rel="preconnect" href="https://sdk.{{ pcpTokenizationHost }}" crossorigin>
+<link rel="preconnect" href="https://iframe.{{ pcpTokenizationHost }}">
+<link rel="preconnect" href="https://iframe.{{ pcpTokenizationHost }}" crossorigin>
+
+<div id="pcp-card"></div>

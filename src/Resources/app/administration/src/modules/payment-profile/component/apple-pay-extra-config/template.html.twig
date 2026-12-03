@@ -1,0 +1,227 @@
+{% block payone_commerce_platform_apple_pay_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-apple-pay-extra-config-card"
+        :title="$t('payone-commerce-platform.apple-pay-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_apple_pay_extra_config_identity_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_merchant_identifier %}
+                    <mt-text-field
+                        v-model="extraConfig.merchantIdentifier"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelMerchantIdentifier')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpMerchantIdentifier')"
+                        :error="extraConfigErrors.merchantIdentifier"
+                    ></mt-text-field>
+                {% endblock %}
+
+                {% block payone_commerce_platform_apple_pay_extra_config_display_name %}
+                    <mt-text-field
+                        v-model="extraConfig.displayName"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDisplayName')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDisplayName')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_integration_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_domain_name %}
+                    <mt-text-field
+                        v-model="extraConfig.domainName"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDomainName')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDomainName')"
+                    ></mt-text-field>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_certificate %}
+            <div class="pcp-apple-pay-certificate">
+                <h4 class="pcp-apple-pay-certificate__title">
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.title') }}
+                </h4>
+
+                <p class="pcp-apple-pay-certificate__help">
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.help') }}
+                </p>
+
+                <mt-banner
+                    v-if="!profileId"
+                    variant="info"
+                >
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.saveFirst') }}
+                </mt-banner>
+
+                <template v-else>
+                    <mt-banner
+                        v-if="certificateError"
+                        variant="critical"
+                    >
+                        {{ certificateError }}
+                    </mt-banner>
+
+                    <mt-banner
+                        v-if="certificateStatus && certificateStatus.matching === false"
+                        variant="critical"
+                    >
+                        {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.notMatching') }}
+                    </mt-banner>
+
+                    <mt-banner
+                        v-if="certificateMerchantMismatch"
+                        variant="attention"
+                    >
+                        {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.merchantMismatch', {
+                            certificate: certificateStatus.certificate.merchantIdentifier,
+                        }) }}
+                    </mt-banner>
+
+                    <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                        {% block payone_commerce_platform_apple_pay_extra_config_certificate_file %}
+                            <div class="pcp-apple-pay-certificate__file">
+                                <strong>{{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.labelCertificate') }}</strong>
+
+                                <p v-if="certificateStatus && certificateStatus.certificate">
+                                    <template v-if="certificateStatus.certificate.merchantIdentifier">
+                                        {{ certificateStatus.certificate.merchantIdentifier }}<br>
+                                    </template>
+                                    <span :class="{ 'pcp-apple-pay-certificate__expired': certificateStatus.certificate.expired }">
+                                        {{ $t(
+                                            certificateStatus.certificate.expired
+                                                ? 'payone-commerce-platform.apple-pay-extra-config.certificate.expiredOn'
+                                                : 'payone-commerce-platform.apple-pay-extra-config.certificate.validTo',
+                                            { date: formatDate(certificateStatus.certificate.validTo) },
+                                        ) }}
+                                    </span>
+                                </p>
+                                <p v-else>
+                                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.missing') }}
+                                </p>
+
+                                <input
+                                    ref="certificateFile"
+                                    type="file"
+                                    accept=".cer,.pem,.crt"
+                                    hidden
+                                    @change="onCertificateFile"
+                                >
+                                <mt-button
+                                    variant="secondary"
+                                    size="small"
+                                    :disabled="certificateLoading"
+                                    @click="$refs.certificateFile.click()"
+                                >
+                                    {{ $t(certificateStatus && certificateStatus.certificate
+                                        ? 'payone-commerce-platform.apple-pay-extra-config.certificate.buttonReplace'
+                                        : 'payone-commerce-platform.apple-pay-extra-config.certificate.buttonUpload') }}
+                                </mt-button>
+                                <mt-button
+                                    v-if="certificateStatus && certificateStatus.certificate"
+                                    variant="secondary"
+                                    size="small"
+                                    :disabled="certificateLoading"
+                                    @click="removeCertificateFile('certificate')"
+                                >
+                                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.buttonRemove') }}
+                                </mt-button>
+                            </div>
+                        {% endblock %}
+
+                        {% block payone_commerce_platform_apple_pay_extra_config_private_key_file %}
+                            <div
+                                class="pcp-apple-pay-certificate__file"
+                                v-pcp-no-autofill
+                            >
+                                <strong>{{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.labelPrivateKey') }}</strong>
+
+                                <p>
+                                    {{ $t(certificateStatus && certificateStatus.privateKey
+                                        ? 'payone-commerce-platform.apple-pay-extra-config.certificate.stored'
+                                        : 'payone-commerce-platform.apple-pay-extra-config.certificate.missing') }}
+                                </p>
+
+                                <mt-password-field
+                                    v-model="privateKeyPassphrase"
+                                    :label="$t('payone-commerce-platform.apple-pay-extra-config.certificate.labelPassphrase')"
+                                    :helpText="$t('payone-commerce-platform.apple-pay-extra-config.certificate.helpPassphrase')"
+                                ></mt-password-field>
+
+                                <input
+                                    ref="privateKeyFile"
+                                    type="file"
+                                    accept=".key,.pem"
+                                    hidden
+                                    @change="onPrivateKeyFile"
+                                >
+                                <mt-button
+                                    variant="secondary"
+                                    size="small"
+                                    :disabled="certificateLoading"
+                                    @click="$refs.privateKeyFile.click()"
+                                >
+                                    {{ $t(certificateStatus && certificateStatus.privateKey
+                                        ? 'payone-commerce-platform.apple-pay-extra-config.certificate.buttonReplace'
+                                        : 'payone-commerce-platform.apple-pay-extra-config.certificate.buttonUpload') }}
+                                </mt-button>
+                                <mt-button
+                                    v-if="certificateStatus && certificateStatus.privateKey"
+                                    variant="secondary"
+                                    size="small"
+                                    :disabled="certificateLoading"
+                                    @click="removeCertificateFile('private-key')"
+                                >
+                                    {{ $t('payone-commerce-platform.apple-pay-extra-config.certificate.buttonRemove') }}
+                                </mt-button>
+                            </div>
+                        {% endblock %}
+                    </sw-container>
+                </template>
+            </div>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_supported_networks_row %}
+            <sw-container columns="repeat(auto-fit, minmax(250px, 1fr))" gap="0 32px">
+                {% block payone_commerce_platform_apple_pay_extra_config_supported_networks %}
+                    <mt-select
+                        v-model="extraConfig.supportedNetworks"
+                        :enableMultiSelection="true"
+                        :options="supportedNetworkOptions"
+                        :label="$t('payone-commerce-platform.apple-pay-extra-config.labelSupportedNetworks')"
+                        :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpSupportedNetworks')"
+                    ></mt-select>
+                {% endblock %}
+            </sw-container>
+        {% endblock %}
+
+        {% block payone_commerce_platform_apple_pay_extra_config_domain_association %}
+            <div class="pcp-apple-pay-domain-association">
+                <mt-textarea
+                    v-model="extraConfig.domainAssociation"
+                    :label="$t('payone-commerce-platform.apple-pay-extra-config.labelDomainAssociation')"
+                    :helpText="$t('payone-commerce-platform.apple-pay-extra-config.helpDomainAssociation')"
+                    :error="extraConfigErrors.domainAssociation"
+                ></mt-textarea>
+
+                <p class="pcp-apple-pay-domain-association__hint">
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.hintDomainAssociation') }}
+                    <code>{{ domainAssociationUrl }}</code>
+                </p>
+
+                <input
+                    ref="domainAssociationFile"
+                    type="file"
+                    hidden
+                    @change="onDomainAssociationFile"
+                >
+                <mt-button
+                    variant="secondary"
+                    size="small"
+                    @click="$refs.domainAssociationFile.click()"
+                >
+                    {{ $t('payone-commerce-platform.apple-pay-extra-config.buttonDomainAssociationFile') }}
+                </mt-button>
+            </div>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

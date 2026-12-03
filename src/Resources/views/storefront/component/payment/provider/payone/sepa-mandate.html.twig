@@ -1,0 +1,49 @@
+{# Bank account and SEPA mandate of the direct debit methods. Rendered by pcp-input.html.twig with `pcp` and `formId`. #}
+<label for="pcp-iban" class="form-label">
+    {{ 'payone-commerce-platform.iban'|trans|sw_sanitize }}
+</label>
+<input
+    id="pcp-iban"
+    class="form-control mb-2"
+    name="pcpPayment[iban]"
+    type="text"
+    required
+    maxlength="34"
+    autocomplete="off"
+    form="{{ formId }}"
+>
+
+<label for="pcp-holder" class="form-label">
+    {{ 'payone-commerce-platform.accountHolder'|trans|sw_sanitize }}
+</label>
+<input
+    id="pcp-holder"
+    class="form-control mb-2"
+    name="pcpPayment[accountHolder]"
+    type="text"
+    required
+    maxlength="50"
+    autocomplete="off"
+    form="{{ formId }}"
+>
+
+<div class="form-check mb-2">
+    <input
+        id="pcp-mandate"
+        class="form-check-input"
+        name="pcpPayment[mandateAccepted]"
+        type="checkbox"
+        required
+        value="1"
+        form="{{ formId }}"
+    >
+    <label for="pcp-mandate" class="form-check-label">
+        {{ 'payone-commerce-platform.mandate'|trans|sw_sanitize }}
+    </label>
+</div>
+
+{% if pcp.extra.creditorId %}
+    <small>
+        {{ 'payone-commerce-platform.creditorId'|trans|sw_sanitize }}: {{ pcp.extra.creditorId }}
+    </small>
+{% endif %}

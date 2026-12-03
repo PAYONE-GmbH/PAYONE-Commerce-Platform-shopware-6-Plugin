@@ -1,0 +1,28 @@
+{% block payone_commerce_platform_wero_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-wero-extra-config-card"
+        :title="$t('payone-commerce-platform.wero-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_wero_extra_config_capture_trigger %}
+            <mt-select
+                v-model="extraConfig.captureTrigger"
+                :options="captureTriggerOptions"
+                disabled
+                :label="$t('payone-commerce-platform.wero-extra-config.labelCaptureTrigger')"
+                :helpText="$t('payone-commerce-platform.wero-extra-config.helpCaptureTrigger')"
+            ></mt-select>
+        {% endblock %}
+
+        {% block payone_commerce_platform_wero_extra_config_allowed_countries %}
+            <mt-select
+                v-model="extraConfig.allowedCountries"
+                :enableMultiSelection="true"
+                :options="allowedCountryOptions"
+                :error="extraConfigErrors.allowedCountries"
+                required
+                :label="$t('payone-commerce-platform.wero-extra-config.labelAllowedCountries')"
+                :helpText="$t('payone-commerce-platform.wero-extra-config.helpAllowedCountries')"
+            ></mt-select>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

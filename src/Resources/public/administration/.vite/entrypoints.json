@@ -1,0 +1,25 @@
+{
+  "base": "/bundles/payonecommerceplatform/administration/",
+  "entryPoints": {
+    "payone-commerce-platform": {
+      "css": [
+        "/bundles/payonecommerceplatform/administration/assets/payone-commerce-platform-siYGRFnG.css"
+      ],
+      "dynamic": [],
+      "js": [
+        "/bundles/payonecommerceplatform/administration/assets/payone-commerce-platform-WBvYdn3z.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}

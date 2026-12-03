@@ -1,0 +1,5 @@
+{
+    "dependencies": {
+        "pcp-client-javascript-sdk": "1.4.0"
+    }
+}

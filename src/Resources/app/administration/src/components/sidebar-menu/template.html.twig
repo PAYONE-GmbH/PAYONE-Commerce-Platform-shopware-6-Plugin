@@ -1,0 +1,39 @@
+<div
+    class="payone-commerce-platform-sidebar-menu"
+    :class="{ 'is--collapsed': isCollapsed }"
+>
+    <div class="payone-commerce-platform-sidebar-menu__sticky">
+        <div class="payone-commerce-platform-sidebar-menu__inner">
+            <div class="payone-commerce-platform-sidebar-menu__header">
+                <button
+                    class="payone-commerce-platform-sidebar-menu__toggle"
+                    :title="toggleTitle"
+                    @click="toggleCollapsed"
+                >
+                    <mt-icon :name="toggleIcon" size="14px"></mt-icon>
+                </button>
+
+                <span class="payone-commerce-platform-sidebar-menu__title">
+                    {{ $t('payone-commerce-platform.sidebar-menu.title') }}
+                </span>
+            </div>
+
+            <nav class="payone-commerce-platform-sidebar-menu__nav">
+                <router-link
+                    v-for="item in navigationItems"
+                    :key="item.id"
+                    :to="{ name: item.route }"
+                    class="payone-commerce-platform-sidebar-menu__nav-item"
+                    :class="{ 'is--active': isItemActive(item) }"
+                    :title="item.label"
+                >
+                    <mt-icon
+                        :name="item.icon"
+                        size="18px"
+                    ></mt-icon>
+                    <span class="payone-commerce-platform-sidebar-menu__nav-label">{{ item.label }}</span>
+                </router-link>
+            </nav>
+        </div>
+    </div>
+</div>

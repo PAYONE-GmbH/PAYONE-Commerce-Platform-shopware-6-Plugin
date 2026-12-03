@@ -1,0 +1,72 @@
+<mt-banner
+    v-if="status"
+    class="payone-commerce-platform-update-check-card"
+    variant="attention"
+    :title="$t('payone-commerce-platform.update-check.title')"
+>
+    <p>
+        {{ $t('payone-commerce-platform.update-check.available', { latestVersion: status.latestVersion, installedVersion: status.installedVersion }) }}
+    </p>
+
+    <div class="payone-commerce-platform-update-check-card__actions">
+        <a
+            href="#"
+            role="button"
+            class="payone-commerce-platform-update-check-card__toggle"
+            :aria-expanded="expanded ? 'true' : 'false'"
+            @click.prevent="expanded = !expanded"
+        >
+            {{ expanded ? $t('payone-commerce-platform.update-check.showLess') : $t('payone-commerce-platform.update-check.showMore') }}
+            <mt-icon
+                :name="expanded ? 'regular-chevron-up-xxs' : 'regular-chevron-down-xxs'"
+                size="10px"
+            />
+        </a>
+
+        <mt-button
+            v-if="releaseUrl"
+            variant="secondary"
+            size="small"
+            @click="openRelease"
+        >
+            {{ $t('payone-commerce-platform.update-check.openRelease') }}
+            <mt-icon
+                name="regular-external-link-s"
+                size="12px"
+            />
+        </mt-button>
+    </div>
+
+    <div
+        v-if="expanded"
+        class="payone-commerce-platform-update-check-card__details"
+    >
+        <div
+            v-for="entry in versions"
+            :key="entry.version"
+            class="payone-commerce-platform-update-check-card__version"
+        >
+            <h3>{{ entry.version }}</h3>
+
+            <template
+                v-for="(block, index) in entry.blocks"
+                :key="index"
+            >
+                <h4 v-if="block.type === 'heading'">{{ block.text }}</h4>
+                <ul v-else-if="block.type === 'list'">
+                    <li
+                        v-for="(item, itemIndex) in block.items"
+                        :key="itemIndex"
+                    >
+                        {{ item }}
+                    </li>
+                </ul>
+                <p v-else>{{ block.text }}</p>
+            </template>
+        </div>
+
+        <p class="payone-commerce-platform-update-check-card__hint">
+            {{ $t('payone-commerce-platform.update-check.howTo') }}
+        </p>
+    </div>
+</mt-banner>

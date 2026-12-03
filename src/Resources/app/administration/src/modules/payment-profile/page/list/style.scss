@@ -1,0 +1,13 @@
+.payone-payment-profile-list {
+    &__connection-status {
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    &__connection-status-spinner {
+        position: relative;
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+    }
+}

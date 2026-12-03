@@ -1,0 +1,95 @@
+{% block payone_payment_profile_detail %}
+    <sw-page class="payone-payment-profile-detail has--payone-commerce-platform--sidebar-menu">
+        {% block payone_payment_profile_detail_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>{{ smartBarTitle }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_smart_bar_actions %}
+            <template #smart-bar-actions>
+                {% block payone_payment_profile_detail_smart_bar_cancel %}
+                    <mt-button
+                        variant="secondary"
+                        size="default"
+                        :disabled="isSaving"
+                        @click="onCancel"
+                    >
+                        {{ $t('payone-commerce-platform.payment-profile.detail.cancel') }}
+                    </mt-button>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_smart_bar_save %}
+                    <sw-button-process
+                        :isLoading="isSaving"
+                        :disabled="isSaving || !profile || !canEdit"
+                        :processSuccess="processSuccess"
+                        variant="primary"
+                        size="default"
+                        @update:process-success="saveFinish"
+                        @click.prevent="onClickSave"
+                    >
+                        {{ $t('payone-commerce-platform.payment-profile.detail.save') }}
+                    </sw-button-process>
+                {% endblock %}
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_content %}
+            <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
+                <sw-card-view>
+                    {% block payone_payment_profile_detail_tabs %}
+                        <sw-tabs
+                            v-if="profile"
+                            position-identifier="payone-payment-profile-detail-tabs"
+                        >
+                            <sw-tabs-item
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.base', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.base')"
+                                :has-error="hasExtraConfigError"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.base') }}
+                            </sw-tabs-item>
+
+                            <sw-tabs-item
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.statusMapping' : 'payone.payment_profile.detail.statusMapping', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.statusMapping')"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.statusMapping') }}
+                            </sw-tabs-item>
+
+                            <sw-tabs-item
+                                v-if="acl.can('pcp_log.viewer')"
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.log', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.log')"
+                                :disabled="isCreateMode"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.log') }}
+                            </sw-tabs-item>
+                        </sw-tabs>
+                    {% endblock %}
+
+                    {# Without the right to edit, the whole form is read-only. #}
+                    <fieldset
+                        v-if="profile"
+                        class="payone-payment-profile-detail__form"
+                        :class="{ 'is--read-only': !canEdit }"
+                        :disabled="!canEdit"
+                    >
+                        <router-view
+                            :profile="profile"
+                            :isLoading="isLoading"
+                            :isCreateMode="isCreateMode"
+                            :paymentProfileCombinationError="paymentProfileCombinationError"
+                            :extraConfigErrors="extraConfigErrors"
+                        ></router-view>
+                    </fieldset>
+
+                    <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
+                </sw-card-view>
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

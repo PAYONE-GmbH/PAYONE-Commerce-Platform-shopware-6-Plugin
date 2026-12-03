@@ -1,0 +1,55 @@
+{% block payone_payment_profile_detail_status_mapping %}
+    <div class="payone-payment-profile-detail-status-mapping">
+        {% block payone_payment_profile_detail_status_mapping_capture_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-status-mapping-capture-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.captureCardTitle')"
+                :isLoading="isLoading"
+            >
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
+                    <mt-select
+                        v-for="field in $options.CAPTURE_STATUS_FIELDS"
+                        :key="field"
+                        v-model="profile[field]"
+                        :options="statusMappingOptionsFor(field)"
+                        :label="statusFieldLabel(field)"
+                    ></mt-select>
+                </sw-container>
+            </mt-card>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_status_mapping_refund_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-status-mapping-refund-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.refundCardTitle')"
+            >
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
+                    <mt-select
+                        v-for="field in $options.REFUND_STATUS_FIELDS"
+                        :key="field"
+                        v-model="profile[field]"
+                        :options="statusMappingOptionsFor(field)"
+                        :label="statusFieldLabel(field)"
+                    ></mt-select>
+                </sw-container>
+            </mt-card>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_status_mapping_other_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-status-mapping-other-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.status-mapping.otherCardTitle')"
+            >
+                <sw-container columns="repeat(2, 1fr)" gap="0 32px">
+                    <mt-select
+                        v-for="field in $options.OTHER_STATUS_FIELDS"
+                        :key="field"
+                        v-model="profile[field]"
+                        :options="statusMappingOptionsFor(field)"
+                        :label="statusFieldLabel(field)"
+                    ></mt-select>
+                </sw-container>
+            </mt-card>
+        {% endblock %}
+    </div>
+{% endblock %}

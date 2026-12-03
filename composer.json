@@ -1,0 +1,73 @@
+{
+  "name": "payone-gmbh/pcp-shopware-6",
+  "description": "PAYONE Commerce Platform payments for Shopware 6: credit card, Apple Pay, Google Pay, PayPal, Wero, SEPA direct debit and PAYONE Secured Invoice and Direct Debit, with webhooks and aftersales from the order.",
+  "version": "7.0.0",
+  "type": "shopware-platform-plugin",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Net Inventors GmbH",
+      "homepage": "https://www.netinventors.de",
+      "role": "Manufacturer"
+    }
+  ],
+  "config": {
+    "gitlab-domains": [
+      "gitlab.netinventors.de"
+    ],
+    "allow-plugins": {
+      "bamarni/composer-bin-plugin": true,
+      "symfony/runtime": true,
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "RC",
+  "prefer-stable": true,
+  "require": {
+    "php": ">=8.2",
+    "netinventors/shopware6-plugin-installer": "^7.1.1",
+    "payone-gmbh/pcp-serversdk-php": "^1.14.0",
+    "shopware/administration": ">=6.7.0.0 <6.8.0.0",
+    "shopware/core": ">=6.7.0.0 <6.8.0.0",
+    "shopware/storefront": ">=6.7.0.0 <6.8.0.0"
+  },
+  "require-dev": {
+    "bamarni/composer-bin-plugin": "^1.8"
+  },
+  "extra": {
+    "bamarni-bin": {
+      "bin-links": false,
+      "forward-command": true,
+      "target-directory": "dev-ops/vendor-bin"
+    },
+    "shopware-plugin-class": "PayoneCommercePlatform\\Shopware6\\PayoneCommercePlatform",
+    "copyright": "Net Inventors GmbH",
+    "label": {
+      "de-DE": "PayoneCommercePlatform",
+      "en-GB": "PayoneCommercePlatform"
+    },
+    "description": {
+      "de-DE": "Zahlungen über die PAYONE Commerce Platform für Shopware 6: Kreditkarte, Apple Pay, Google Pay, PayPal, Wero, SEPA-Lastschrift sowie PAYONE gesicherter Rechnungskauf und gesicherte Lastschrift, mit Webhooks und Aftersales aus der Bestellung.",
+      "en-GB": "PAYONE Commerce Platform payments for Shopware 6: credit card, Apple Pay, Google Pay, PayPal, Wero, SEPA direct debit and PAYONE Secured Invoice and Direct Debit, with webhooks and aftersales from the order."
+    },
+    "manufacturerLink": {
+      "de-DE": "https://www.netinventors.de",
+      "en-GB": "https://www.netinventors.de"
+    }
+  },
+  "autoload": {
+    "psr-4": {
+      "PayoneCommercePlatform\\Shopware6\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Unit\\": "tests/unit/",
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Structural\\": "tests/structural/",
+      "PayoneCommercePlatform\\Shopware6\\Tests\\Integration\\": "tests/integration/"
+    }
+  },
+  "scripts": {
+    "bin": "echo 'bin not installed'"
+  }
+}

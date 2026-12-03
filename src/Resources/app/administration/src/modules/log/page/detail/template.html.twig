@@ -1,0 +1,219 @@
+{% block payone_commerce_platform_log_detail %}
+    <sw-page class="payone-commerce-platform-log-detail has--payone-commerce-platform--sidebar-menu">
+        {% block payone_commerce_platform_log_detail_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>{{ smartBarTitle }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_log_detail_smart_bar_actions %}
+            <template #smart-bar-actions>
+                {% block payone_commerce_platform_log_detail_smart_bar_back %}
+                    <mt-button
+                        variant="ghost"
+                        size="default"
+                        @click="onCancel"
+                    >
+                        {{ $t('payone-commerce-platform.log.detail.back') }}
+                    </mt-button>
+                {% endblock %}
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_log_detail_content %}
+            <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
+                <sw-card-view>
+                    {% block payone_commerce_platform_log_detail_info_card %}
+                        <mt-card
+                            position-identifier="payone-commerce-platform-log-detail-info-card"
+                            :title="$t('payone-commerce-platform.log.detail.cardTitle')"
+                            :isLoading="isLoading"
+                        >
+                            <div v-if="logEntry" class="pcp-log-detail-grid">
+                                {% block payone_commerce_platform_log_detail_level %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.level') }}</span>
+                                        <sw-label :variant="getLevelVariant(logEntry.level)" appearance="pill">
+                                            {{ getLevelLabel(logEntry.level) }}
+                                        </sw-label>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_message %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.message') }}</span>
+                                        <span>{{ logEntry.message }}</span>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_operation %}
+                                    <div class="pcp-log-detail-row" v-if="operation">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.operation') }}</span>
+                                        <code class="pcp-log-detail-code">{{ operation }}</code>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_channel %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.channel') }}</span>
+                                        <code class="pcp-log-detail-code">{{ logEntry.channel }}</code>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_environment %}
+                                    <div class="pcp-log-detail-row" v-if="logEntry.environment">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.environment') }}</span>
+                                        <sw-label :variant="getEnvironmentVariant(logEntry.environment)" appearance="pill">
+                                            {{ getEnvironmentLabel(logEntry.environment) }}
+                                        </sw-label>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_process_id %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.processId') }}</span>
+                                        <code class="pcp-log-detail-code">{{ logEntry.processId }}</code>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_payment_method %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.paymentMethod') }}</span>
+
+                                        <router-link
+                                            v-if="logEntry.paymentMethodId && logEntry.paymentMethod"
+                                            :to="{ name: 'sw.settings.payment.detail', params: { id: logEntry.paymentMethodId } }"
+                                            class="pcp-log-detail-link"
+                                        >
+                                            {{ logEntry.paymentMethod.name }}
+                                        </router-link>
+
+                                        <code v-else-if="logEntry.paymentMethodId" class="pcp-log-detail-code">{{ logEntry.paymentMethodId }}</code>
+                                        <span v-else>–</span>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_order %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.order') }}</span>
+
+                                        <router-link
+                                            v-if="logEntry.orderId && logEntry.order"
+                                            :to="{ name: 'sw.order.detail', params: { id: logEntry.orderId } }"
+                                            class="pcp-log-detail-link"
+                                        >
+                                            {{ logEntry.order.orderNumber }}
+                                        </router-link>
+
+                                        <code v-else-if="logEntry.orderId" class="pcp-log-detail-code">{{ logEntry.orderId }}</code>
+                                        <span v-else>–</span>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_created_at %}
+                                    <div class="pcp-log-detail-row">
+                                        <span class="pcp-log-detail-label">{{ $t('payone-commerce-platform.log.detail.createdAt') }}</span>
+                                        <span>{{ dateFilter(logEntry.createdAt, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }}</span>
+                                    </div>
+                                {% endblock %}
+                            </div>
+
+                            <sw-skeleton-bar v-else-if="isLoading"></sw-skeleton-bar>
+                        </mt-card>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_log_detail_http_card %}
+                        <mt-card
+                            v-if="logEntry && httpExchanges.length"
+                            position-identifier="payone-commerce-platform-log-detail-http-card"
+                            :title="$t('payone-commerce-platform.log.detail.httpCardTitle')"
+                        >
+                            <div
+                                v-for="(exchange, index) in httpExchanges"
+                                :key="index"
+                                class="pcp-log-detail-exchange"
+                            >
+                                {% block payone_commerce_platform_log_detail_http_exchange_header %}
+                                    <div class="pcp-log-detail-exchange__header">
+                                        <code class="pcp-log-detail-code">{{ exchange.method }}</code>
+                                        <code
+                                            class="pcp-log-detail-exchange__path"
+                                            :title="exchange.uri"
+                                        >{{ getExchangePath(exchange.uri) }}</code>
+                                        <sw-label
+                                            :variant="getStatusVariant(exchange)"
+                                            appearance="pill"
+                                        >
+                                            {{ exchange.status_code || $t('payone-commerce-platform.log.detail.noResponse') }}
+                                        </sw-label>
+                                        <span
+                                            v-if="formatDuration(exchange.duration_ms)"
+                                            class="pcp-log-detail-exchange__duration"
+                                        >{{ formatDuration(exchange.duration_ms) }}</span>
+                                    </div>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_error %}
+                                    <mt-banner
+                                        v-if="exchange.error"
+                                        variant="critical"
+                                    >
+                                        {{ exchange.error }}
+                                    </mt-banner>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_request %}
+                                    <h4 class="pcp-log-detail-exchange__title">
+                                        {{ $t('payone-commerce-platform.log.detail.request') }}
+                                    </h4>
+                                    <pre
+                                        v-if="formatBody(exchange.request)"
+                                        class="pcp-log-detail-json"
+                                    ><code>{{ formatBody(exchange.request) }}</code></pre>
+                                    <p v-else class="pcp-log-detail-exchange__empty">
+                                        {{ $t('payone-commerce-platform.log.detail.noBody') }}
+                                    </p>
+                                {% endblock %}
+
+                                {% block payone_commerce_platform_log_detail_http_exchange_response %}
+                                    <h4 class="pcp-log-detail-exchange__title">
+                                        {{ $t('payone-commerce-platform.log.detail.response') }}
+                                    </h4>
+                                    <pre
+                                        v-if="formatBody(exchange.response)"
+                                        class="pcp-log-detail-json"
+                                    ><code>{{ formatBody(exchange.response) }}</code></pre>
+                                    <p v-else class="pcp-log-detail-exchange__empty">
+                                        {{ $t('payone-commerce-platform.log.detail.noBody') }}
+                                    </p>
+                                {% endblock %}
+                            </div>
+                        </mt-card>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_log_detail_context_card %}
+                        <mt-card
+                            v-if="logEntry && formattedContext"
+                            position-identifier="payone-commerce-platform-log-detail-context-card"
+                            :title="$t('payone-commerce-platform.log.detail.contextCardTitle')"
+                        >
+                            <pre class="pcp-log-detail-json"><code>{{ formattedContext }}</code></pre>
+                        </mt-card>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_log_detail_extra_card %}
+                        <mt-card
+                            v-if="logEntry && formattedExtra"
+                            position-identifier="payone-commerce-platform-log-detail-extra-card"
+                            :title="$t('payone-commerce-platform.log.detail.extraCardTitle')"
+                        >
+                            <pre class="pcp-log-detail-json"><code>{{ formattedExtra }}</code></pre>
+                        </mt-card>
+                    {% endblock %}
+                </sw-card-view>
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

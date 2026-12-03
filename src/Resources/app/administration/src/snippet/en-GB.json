@@ -1,0 +1,589 @@
+{
+    "payone-commerce-platform": {
+        "apple-pay-extra-config": {
+            "cardTitle": "Apple Pay",
+            "labelMerchantIdentifier": "Merchant Identifier",
+            "helpMerchantIdentifier": "Apple's own Merchant ID for your account, e.g. merchant.com.example.shop. Distinct from the PAYONE merchant ID.",
+            "labelDisplayName": "Display name",
+            "helpDisplayName": "The name shown to the customer during the Apple Pay payment session.",
+            "labelDomainName": "Domain name",
+            "helpDomainName": "The domain of your shop without protocol, e.g. shop.example.com. It is sent to Apple for merchant validation and must be verified for the merchant ID at Apple.",
+            "labelSupportedNetworks": "Supported card networks",
+            "helpSupportedNetworks": "Card networks your Apple Pay account is configured to accept.",
+            "supported-network": {
+                "visa": "Visa",
+                "masterCard": "Mastercard",
+                "amex": "American Express",
+                "girocard": "girocard",
+                "discover": "Discover",
+                "jcb": "JCB"
+            },
+            "labelDomainAssociation": "Domain verification file",
+            "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association.txt file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
+            "hintDomainAssociation": "Apple checks the file at:",
+            "buttonDomainAssociationFile": "Upload file",
+            "errorDomainAssociation": "The file may only contain text and must not exceed 64 KB.",
+            "certificate": {
+                "title": "Merchant identity certificate",
+                "help": "Certificate and private key the shop uses to identify itself to Apple. Both are only stored in the shop's private filesystem and cannot be downloaded again.",
+                "saveFirst": "Save the profile to upload certificate and key.",
+                "labelCertificate": "Certificate (.cer or .pem)",
+                "labelPrivateKey": "Private key (.key or .pem)",
+                "labelPassphrase": "Key passphrase",
+                "helpPassphrase": "Only needed for the upload if the key is protected. The passphrase is not stored.",
+                "missing": "Not uploaded",
+                "stored": "Uploaded",
+                "validTo": "Valid until {date}",
+                "expiredOn": "Expired on {date}",
+                "buttonUpload": "Upload",
+                "buttonReplace": "Replace",
+                "buttonRemove": "Remove",
+                "notMatching": "The private key does not match the certificate. Upload the matching pair.",
+                "merchantMismatch": "The certificate belongs to merchant ID {certificate}, but the profile contains a different one.",
+                "error": {
+                    "invalidFile": "The file is empty or larger than 64 KB.",
+                    "invalidCertificate": "The file is not a valid certificate.",
+                    "certificateExpired": "The certificate has expired.",
+                    "invalidPrivateKey": "The file is not a valid private key, or the key is protected by a passphrase.",
+                    "invalidPassphrase": "The key cannot be opened with this passphrase.",
+                    "notFound": "The payment profile was not found.",
+                    "unknown": "The action failed. Please try again."
+                }
+            }
+        },
+        "card-extra-config": {
+            "generalCardTitle": "General",
+            "labelAllowedCardSchemes": "Allowed card schemes",
+            "helpAllowedCardSchemes": "Limits which card brands the hosted card form accepts. Leave empty to allow all supported schemes.",
+            "labelShowCardholderName": "Show cardholder name field",
+            "labelCustomStyling": "Customize card design",
+            "helpCustomStyling": "Off by default — PAYONE's own default styling is used. Turn this on only if you want to override colors, fonts, spacing or the Click to Pay button appearance.",
+            "card-scheme": {
+                "visa": "Visa",
+                "mastercard": "Mastercard",
+                "amex": "American Express",
+                "diners": "Diners Club",
+                "discover": "Discover",
+                "jcb": "JCB",
+                "maestro": "Maestro",
+                "unionpay": "UnionPay"
+            },
+            "colorsCardTitle": "Card Field Colors",
+            "helpColorsCard": "CSS color values (e.g. #ffffff) for the hosted card form's fields and button, per the client SDK's uiConfig.",
+            "labelFormBgColor": "Form background color",
+            "labelFieldBgColor": "Field background color",
+            "labelFieldBorder": "Field border",
+            "labelFieldOutline": "Field outline",
+            "labelFieldLabelColor": "Field label color",
+            "labelFieldPlaceholderColor": "Field placeholder color",
+            "labelFieldTextColor": "Field text color",
+            "labelFieldErrorCodeColor": "Field error text color",
+            "labelBtnBgColor": "Button background color",
+            "labelBtnTextColor": "Button text color",
+            "labelBtnBorderColor": "Button border color",
+            "labelSeparatorColor": "Separator color",
+            "labelSeparatorTextColor": "Separator text color",
+            "labelInputBorderColorDefault": "Input border color (default)",
+            "labelInputBorderColorSuccess": "Input border color (success)",
+            "labelInputBorderColorError": "Input border color (error)",
+            "labelInputFocusOutline": "Input focus outline",
+            "layoutCardTitle": "Card Field Layout & Typography",
+            "helpLayoutCard": "CSS spacing, sizing and font values for the hosted card form, per the client SDK's uiConfig.",
+            "labelFormMarginLeft": "Form margin left",
+            "labelFormMarginRight": "Form margin right",
+            "labelFontFamily": "Font family",
+            "labelFontUrl": "Custom font URL",
+            "labelInputBorderRadius": "Input border radius",
+            "labelInputPadding": "Input padding",
+            "labelIconWidth": "Icon width",
+            "labelIconPaddingRight": "Icon padding right",
+            "labelFieldSpacingVertical": "Vertical field spacing",
+            "labelLabelMarginBottom": "Label margin bottom",
+            "labelInputMarginBottom": "Input margin bottom",
+            "labelErrorMarginBottom": "Error margin bottom",
+            "labelButtonMarginBottom": "Button margin bottom",
+            "labelLabelStyleFontSize": "Label font size",
+            "labelLabelStyleFontWeight": "Label font weight",
+            "labelLabelStyleFontSizeMobile": "Label font size (mobile)",
+            "labelInputStyleFontSize": "Input font size",
+            "labelInputStyleFontWeight": "Input font weight",
+            "labelInputStyleFontSizeMobile": "Input font size (mobile)",
+            "labelErrorValidationStyleFontSize": "Error text font size",
+            "labelErrorValidationStyleFontWeight": "Error text font weight",
+            "labelErrorValidationStyleFontSizeMobile": "Error text font size (mobile)",
+            "labelManualEntryFormLabelStyleFontSize": "Manual entry label font size",
+            "labelManualEntryFormLabelStyleFontWeight": "Manual entry label font weight",
+            "labelManualEntryFormLabelStyleFontSizeMobile": "Manual entry label font size (mobile)",
+            "labelCheckboxLabelStyleFontSize": "Checkbox label font size",
+            "labelCheckboxLabelStyleFontWeight": "Checkbox label font weight",
+            "labelCheckboxLabelStyleFontSizeMobile": "Checkbox label font size (mobile)",
+            "labelTermsTextStyleFontSize": "Terms text font size",
+            "labelTermsTextStyleFontWeight": "Terms text font weight",
+            "labelTermsTextStyleFontSizeMobile": "Terms text font size (mobile)",
+            "iconsCardTitle": "Custom Icons & Text",
+            "labelUseCustomValidationIcons": "Use custom validation icons",
+            "labelShowCardBrandIcons": "Show detected card brand icon instead",
+            "labelSuccessIcon": "Success icon URL",
+            "helpSuccessIcon": "SVG, PNG, JPEG or WebP.",
+            "labelErrorIcon": "Error icon URL",
+            "helpErrorIcon": "SVG, PNG, JPEG or WebP.",
+            "labelCustomTextConfig": "Custom text (raw JSON)",
+            "helpCustomTextConfig": "Optional per-locale label/placeholder/aria-label/error text overrides, as raw JSON matching the client SDK's customTextConfig shape. Leave empty to use the SDK defaults."
+        },
+        "debit-extra-config": {
+            "cardTitle": "PAYONE Direct Debit",
+            "labelCreditorId": "Creditor identifier",
+            "helpCreditorId": "Your SEPA Creditor Identifier, e.g. DE98ZZZ09999999999."
+        },
+        "google-pay-extra-config": {
+            "cardTitle": "Google Pay",
+            "labelMerchantId": "Google Merchant ID",
+            "helpMerchantId": "The Merchant ID assigned by the Google Pay & Wallet Console. Only needed in live mode, leave empty for testing. Distinct from the PAYONE merchant ID above.",
+            "labelMerchantName": "Google Merchant name",
+            "helpMerchantName": "The name shown to the customer in the Google Pay payment sheet.",
+            "labelButtonColor": "Button color",
+            "labelButtonType": "Button type",
+            "button-color": {
+                "default": "Default",
+                "white": "White",
+                "black": "Black"
+            },
+            "button-type": {
+                "buy": "Buy",
+                "checkout": "Checkout",
+                "order": "Order",
+                "pay": "Pay",
+                "plain": "Plain"
+            }
+        },
+        "paypal-v2-extra-config": {
+            "cardTitle": "PayPal",
+            "labelAddressSelectionAtPayPal": "Allow address selection at PayPal",
+            "helpAddressSelectionAtPayPal": "When enabled, the customer can choose a different shipping address during PayPal Express Checkout. When disabled, the shop's own checkout address is used. Ignored for digital-goods orders.",
+            "labelJavaScriptSdkFlow": "Use PayPal JavaScript SDK flow",
+            "helpJavaScriptSdkFlow": "Whether the PayPal JavaScript SDK integration flow is used for this checkout."
+        },
+        "wero-extra-config": {
+            "cardTitle": "Wero",
+            "labelCaptureTrigger": "Capture trigger",
+            "helpCaptureTrigger": "Not yet supported by PAYONE: Wero is currently only available as direct sale, so the payment is captured immediately. Will inform customers in the Wero portal when you capture once PAYONE supports pre-authorisation.",
+            "capture-trigger": {
+                "shipping": "Upon shipping the order",
+                "delivery": "Upon delivering the order",
+                "availability": "As soon as the order is available",
+                "serviceFulfillment": "Upon fulfilling the service",
+                "other": "Other"
+            },
+            "labelAllowedCountries": "Allowed billing countries",
+            "helpAllowedCountries": "Wero is only offered to customers with a billing address in one of these countries and only in euro. PAYONE currently accepts Wero for Germany and Belgium; add further countries once PAYONE supports them.",
+            "country": {
+                "de": "Germany",
+                "be": "Belgium",
+                "fr": "France",
+                "lu": "Luxembourg",
+                "nl": "Netherlands"
+            }
+        },
+        "settings-item": {
+            "label": "PAYONE Commerce"
+        },
+        "sidebar-menu": {
+            "title": "PAYONE Commerce",
+            "profiles": "Profiles",
+            "logs": "Logs",
+            "collapse": "Collapse sidebar",
+            "expand": "Expand sidebar"
+        },
+        "authorization-method": {
+            "inherit": "Inherit from plugin configuration",
+            "preauthorization": "Preauthorization",
+            "authorization": "Authorization"
+        },
+        "state-machine-action": {
+            "cancel": "Cancel",
+            "remind": "Remind",
+            "refund": "Refund",
+            "refund_partially": "Refund partially",
+            "reopen": "Reopen",
+            "pay": "Pay",
+            "pay_partially": "Pay partially",
+            "do_pay": "Process payment",
+            "paid": "Paid",
+            "paid_partially": "Paid partially",
+            "process": "Process payment",
+            "process_unconfirmed": "Process (unconfirmed)",
+            "authorize": "Authorize",
+            "chargeback": "Chargeback",
+            "fail": "Fail"
+        },
+        "payment-method": {
+            "payment-method-profiles": {
+                "cardTitle": "Payment profiles",
+                "linkAllProfiles": "View all payment profiles",
+                "contextMenuOpen": "Open",
+                "contextMenuDelete": "Delete",
+                "emptyTitle": "No payment profiles configured",
+                "emptySubline": "This payment method has no PAYONE payment profile yet. Create one from the payment profile list.",
+                "delete-modal": {
+                    "title": "Warning",
+                    "text": "Are you sure you want to delete this payment profile?",
+                    "buttonCancel": "Cancel",
+                    "buttonDelete": "Delete"
+                },
+                "mass-delete-modal": {
+                    "title": "Warning",
+                    "text": "Are you sure you want to delete {count} payment profile(s)?",
+                    "buttonCancel": "Cancel",
+                    "buttonDelete": "Delete"
+                },
+                "column": {
+                    "salesChannel": "Sales channel",
+                    "active": "Active",
+                    "createdAt": "Created at"
+                }
+            }
+        },
+        "payment-profile": {
+            "list": {
+                "title": "Payment profiles",
+                "description": "Manage payment profiles",
+                "buttonCreate": "Add profile",
+                "emptyTitle": "No payment profiles yet",
+                "emptySubline": "Create a profile for one of your payment methods to configure PAYONE-specific settings for it.",
+                "allSalesChannels": "All sales channels",
+                "titleSidebarItemRefresh": "Refresh",
+                "column": {
+                    "paymentMethod": "Payment method",
+                    "technicalName": "Technical name",
+                    "authorizationMethod": "Authorization method",
+                    "salesChannel": "Sales channel",
+                    "active": "Active"
+                }
+            },
+            "detail": {
+                "title": "Payment profile",
+                "newTitle": "New payment profile",
+                "cancel": "Cancel",
+                "save": "Save",
+                "loadError": "The payment profile could not be loaded.",
+                "messageSaveSuccess": "Payment profile saved successfully.",
+                "messageSaveError": "The payment profile could not be saved.",
+                "messageSaveValidation": "Please select a payment method before saving.",
+                "labelSalesChannel": "Sales channel",
+                "optionAllSalesChannels": "All sales channels",
+                "messageCombinationExists": "A profile for this combination of payment method and sales channel already exists. Please choose a different sales channel or payment method.",
+                "messageCombinationCheckError": "The existing payment profiles could not be checked. Please try again.",
+                "messageExtraConfigValidation": "Please fill out all required fields in this payment method's provider settings before saving.",
+                "messageMultipleErrors": "This profile has multiple errors preventing it from being saved. Please check the highlighted fields.",
+                "inherit-preview": {
+                    "currently": "currently: {value}",
+                    "empty": "not configured yet"
+                },
+                "tab": {
+                    "base": "General",
+                    "statusMapping": "Status mapping",
+                    "log": "Log"
+                },
+                "base": {
+                    "identityCardTitle": "General",
+                    "labelPaymentMethod": "Payment method",
+                    "helpPaymentMethod": "The Shopware payment method this profile configures. Cannot be changed after creation.",
+                    "linkPaymentMethodDetail": "Open payment method",
+                    "labelTechnicalName": "Technical name",
+                    "helpTechnicalName": "Automatically set from the selected payment method's technical name.",
+                    "labelActive": "Active",
+                    "labelAuthorizationMethod": "Authorization method",
+                    "labelProvideNarrativeText": "Provide narrative text",
+                    "credentialsCardTitle": "PAYONE credentials (Live)",
+                    "credentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
+                    "credentialsInheritInfoLink": "Open plugin configuration",
+                    "labelMerchantId": "Merchant ID",
+                    "helpMerchantId": "Applies to test and live. Leave empty to use the value from the plugin configuration (currently: {value}).",
+                    "labelApiKey": "API key",
+                    "labelApiSecret": "API secret",
+                    "testCredentialsCardTitle": "PAYONE credentials (Test)",
+                    "testCredentialsInheritInfo": "Leave a field empty to use the value configured in the plugin's general configuration:",
+                    "labelTestApiKey": "API key",
+                    "labelTestApiSecret": "API secret",
+                    "secretStoredPlaceholder": "Stored – enter a new one to change it",
+                    "secretInheritedPlaceholder": "Value from the plugin configuration",
+                    "resetSecret": "Use the value from the plugin configuration"
+                },
+                "status-mapping": {
+                    "captureCardTitle": "Capture & payment",
+                    "refundCardTitle": "Refunds & cancellation",
+                    "otherCardTitle": "Other events",
+                    "inherit": "Inherit from plugin configuration",
+                    "status": {
+                        "appointed": "Transition for APPOINTED",
+                        "capture": "Transition for CAPTURE",
+                        "partialCapture": "Transition for PARTIAL_CAPTURE",
+                        "paid": "Transition for PAID",
+                        "underpaid": "Transition for UNDERPAID",
+                        "cancelation": "Transition for CANCELLATION",
+                        "refund": "Transition for REFUND",
+                        "partialRefund": "Transition for PARTIAL_REFUND",
+                        "debit": "Transition for DEBIT",
+                        "reminder": "Transition for REMINDER",
+                        "vauthorization": "Transition for VAuthorization",
+                        "vsettlement": "Transition for VSettlement",
+                        "transfer": "Transition for TRANSFER",
+                        "invoice": "Transition for INVOICE",
+                        "failed": "Transition for FAILED"
+                    }
+                },
+                "log": {
+                    "cardTitle": "Log entries",
+                    "noEntries": "No log entries for this payment method yet."
+                }
+            },
+            "test-connection": {
+                "button": "Test connection",
+                "buttonTestAll": "Test all connections",
+                "contextMenuLabel": "Test connection",
+                "messageSuccess": "Connection successful.",
+                "messageError": "Connection failed. Please check the credentials.",
+                "messageAllResult": "{success} of {total} connections OK."
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "paymentMethodLabel": "Payment methods",
+                "salesChannelLabel": "Sales channels",
+                "authorizationMethodLabel": "Authorization method",
+                "activeLabel": "Status",
+                "authorization-method": {
+                    "none": "All authorization methods"
+                },
+                "active": {
+                    "none": "All",
+                    "active": "Active",
+                    "inactive": "Inactive"
+                }
+            }
+        },
+        "log": {
+            "list": {
+                "title": "Logs",
+                "description": "View PAYONE Commerce Platform log entries",
+                "emptyTitle": "No log entries found",
+                "titleSidebarItemRefresh": "Refresh",
+                "column": {
+                    "level": "Level",
+                    "message": "Message",
+                    "paymentMethod": "Payment method",
+                    "order": "Order",
+                    "channel": "Channel",
+                    "environment": "Environment",
+                    "createdAt": "Created at"
+                }
+            },
+            "level": {
+                "100": "Debug",
+                "200": "Info",
+                "250": "Notice",
+                "300": "Warning",
+                "400": "Error",
+                "500": "Critical",
+                "550": "Alert",
+                "600": "Emergency"
+            },
+            "environment": {
+                "live": "Live",
+                "test": "Test"
+            },
+            "detail": {
+                "title": "Log entry",
+                "titleWithDate": "Log entry — {date}",
+                "back": "Back",
+                "loadError": "The log entry could not be loaded.",
+                "cardTitle": "Log details",
+                "level": "Level",
+                "message": "Message",
+                "operation": "Operation",
+                "channel": "Channel",
+                "environment": "Environment",
+                "processId": "Process ID",
+                "paymentMethod": "Payment method",
+                "order": "Order",
+                "createdAt": "Created at",
+                "contextCardTitle": "Context",
+                "extraCardTitle": "Extra",
+                "httpCardTitle": "API communication",
+                "request": "Request",
+                "response": "Response",
+                "noBody": "No content",
+                "noResponse": "No response"
+            },
+            "sidebar-filter": {
+                "title": "Filter",
+                "levelLabel": "Log level",
+                "environmentLabel": "Environment",
+                "paymentMethodLabel": "Payment methods",
+                "orderLabel": "Orders",
+                "level": {
+                    "none": "All levels"
+                },
+                "environment": {
+                    "none": "All environments"
+                }
+            }
+        },
+        "update-check": {
+            "title": "PAYONE Commerce Platform update available",
+            "available": "Version {latestVersion} of the PAYONE Commerce Platform plugin is available. Currently installed: {installedVersion}.",
+            "openRelease": "Open release on GitHub",
+            "howTo": "To update, download the ZIP from the release page and upload it under Extensions > My extensions, or run \"composer update payone-gmbh/pcp-shopware-6\" if the plugin was installed with Composer.",
+            "showMore": "Show more information",
+            "showLess": "Hide more information"
+        }
+    },
+    "global": {
+        "entities": {
+            "payone_commerce_platform_log": "Logs",
+            "payone_commerce_platform_payment_profile": "PAYONE profiles"
+        }
+    },
+    "pcpAdmin": {
+        "title": "PAYONE payment",
+        "loadFailed": "Could not load payment data.",
+        "noPayments": "No PAYONE payment exists for this order.",
+        "case": "Commerce Case",
+        "checkout": "Checkout",
+        "profile": "Open payment profile",
+        "refresh": "Reconcile status",
+        "refreshHint": "Fetches the current payment status from PAYONE and applies it to the order. This normally happens automatically. Useful when a status change is missing or an action is marked as unresolved.",
+        "capture": "Capture / deliver",
+        "refund": "Refund / return",
+        "cancel": "Cancel",
+        "pause": "Pause payment",
+        "executionFlow": "This checkout uses Payment Execution. Refunds use amounts; PCP item statuses are not changed.",
+        "pauseWarning": "Pause defers the next dunning step for an announced return. PAYONE disables Order Management for this checkout afterwards. Further refunds use Payment Execution with amounts.",
+        "acceptExecutionFlow": "I confirm switching to Payment Execution.",
+        "discountFullOnly": "PAYONE only allows full captures, cancellations and returns for carts containing discount items. Partial operations are unavailable for these carts.",
+        "finalCapture": "Final delivery; cancel remaining undelivered quantities",
+        "reason": "Reason",
+        "execute": "Execute operation",
+        "dialog": {
+            "columns": {
+                "product": "Product",
+                "quantity": "Quantity",
+                "price": "Price"
+            },
+            "productNumber": "Product number",
+            "orderAmount": "Order amount",
+            "done": {
+                "capture": "Already captured",
+                "refund": "Already refunded",
+                "cancel": "Already cancelled"
+            },
+            "remaining": "Remaining amount",
+            "amount": {
+                "capture": "Amount to capture",
+                "refund": "Refund amount",
+                "cancel": "Amount to cancel"
+            },
+            "submit": {
+                "capture": "Capture selection",
+                "refund": "Refund selection",
+                "cancel": "Cancel selection"
+            },
+            "submitFull": {
+                "capture": "Capture all",
+                "refund": "Refund all",
+                "cancel": "Cancel all"
+            }
+        },
+        "operationAccepted": "PAYONE accepted the operation. Its status is being reconciled.",
+        "operationUnresolved": "The outcome is unresolved. Reconcile first. An ambiguous operation is not retried automatically.",
+        "operationInvalid": "The operation is not possible for the selected items. Nothing was sent to PAYONE.",
+        "operationRejected": "PAYONE rejected the operation. Nothing was changed; check the selection and try again.",
+        "refreshFailed": "The payment status could not be retrieved from PAYONE. Please try again later.",
+        "automatic": "Automatic",
+        "logType": "Log type",
+        "logTypes": {
+            "none": "All types",
+            "api_request": "API Request",
+            "webhook": "Webhook",
+            "status_sync": "Status sync",
+            "aftersales": "Aftersales",
+            "configuration": "Configuration",
+            "general": "General"
+        },
+        "paylaPartnerId": "PAYLA partner ID",
+        "paylaMerchantId": "PAYLA merchant ID",
+        "bnplTermsUrl": "BNPL terms URL (HTTPS)",
+        "bnplPrivacyUrl": "BNPL privacy URL (HTTPS)",
+        "general": "General",
+        "paymentMethod": "Payment method",
+        "amount": "Amount",
+        "environment": "Environment",
+        "status": "Status",
+        "states": {
+            "new": "New",
+            "creating": "Being created",
+            "pending": "Pending",
+            "in_progress": "In progress",
+            "invoice": "Invoice open",
+            "authorized": "Authorized",
+            "paid": "Paid",
+            "paid_partially": "Partially paid",
+            "refunded": "Refunded",
+            "refunded_partially": "Partially refunded",
+            "cancelled": "Cancelled",
+            "failed": "Failed",
+            "rejected": "Rejected",
+            "chargeback": "Chargeback"
+        },
+        "paymentFlow": "Payment flow",
+        "profileLabel": "Payment profile",
+        "paymentMethods": {
+            "pcp_paypal_v2": "PAYONE PayPal",
+            "pcp_google_pay": "PAYONE Google Pay",
+            "pcp_apple_pay": "PAYONE Apple Pay",
+            "pcp_debit": "PAYONE Direct Debit",
+            "pcp_secured_direct_debit": "PAYONE Secured Direct Debit",
+            "pcp_secured_invoice": "PAYONE Secured Invoice",
+            "pcp_card": "PAYONE Credit Card",
+            "pcp_wero": "PAYONE Wero"
+        },
+        "environments": {
+            "live": "Live",
+            "test": "Test"
+        },
+        "flows": {
+            "order": "Order Management",
+            "execution": "Payment Execution"
+        },
+        "logs": {
+            "apiTitle": "API log",
+            "statusTitle": "Transaction status log",
+            "message": "Message",
+            "type": "Type",
+            "date": "Date",
+            "open": "Open log entry",
+            "apiEmpty": "No API logs found",
+            "apiEmptySubline": "No PAYONE API calls have been logged for this order yet.",
+            "statusEmpty": "No transaction status logs found",
+            "statusEmptySubline": "No webhook or status reconciliation logs have been recorded for this order yet."
+        },
+        "operations": {
+            "title": "Aftersales operations",
+            "operation": "Operation",
+            "source": "Execution",
+            "sources": {
+                "manual": "Manual",
+                "automatic": "Automatic"
+            }
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "pcp_payment_profile": {
+                "label": "PAYONE Commerce payment profiles"
+            },
+            "pcp_log": {
+                "label": "PAYONE Commerce log"
+            }
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "assets/payone-commerce-platform-WBvYdn3z.js",
+    "name": "payone-commerce-platform",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "assets/payone-commerce-platform-siYGRFnG.css"
+    ]
+  }
+}

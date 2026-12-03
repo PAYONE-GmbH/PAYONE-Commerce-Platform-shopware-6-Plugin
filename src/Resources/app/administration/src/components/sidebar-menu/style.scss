@@ -1,0 +1,148 @@
+$sidebar-width: 220px;
+$sidebar-collapsed-width: 48px;
+// Colors come from the Administration design tokens, so the menu follows the dark mode.
+$sidebar-background: var(--color-elevation-surface-raised);
+$sidebar-border-color: var(--color-border-secondary-default);
+$sidebar-active-color: var(--color-text-brand-default);
+$sidebar-active-border-color: var(--color-border-brand-default);
+$sidebar-text-color: var(--color-text-primary-default);
+$sidebar-text-muted: var(--color-text-secondary-default);
+$sidebar-hover-bg: var(--color-elevation-surface-hover);
+$sidebar-active-bg: var(--color-background-brand-default);
+$sidebar-transition: 200ms ease;
+
+// ── Page layout integration ───────────────────────────────────────────────────
+.sw-page.has--payone-commerce-platform--sidebar-menu {
+    .sw-page__main-content-inner {
+        display: grid;
+        grid-template-columns: min-content auto;
+
+        > *:not(.payone-commerce-platform-sidebar-menu) {
+            position: relative;
+        }
+    }
+}
+
+// ── Sidebar outer ─────────────────────────────────────────────────────────────
+.payone-commerce-platform-sidebar-menu {
+    position: relative;
+    z-index: 1;
+    width: $sidebar-width;
+    border-right: 1px solid $sidebar-border-color;
+    background: $sidebar-background;
+    transition: width $sidebar-transition;
+
+    &.is--collapsed {
+        width: $sidebar-collapsed-width;
+    }
+
+    // ── Sticky layer ──────────────────────────────────────────────────────────
+    &__sticky {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        max-height: 100vh;
+        overflow: hidden;
+    }
+
+    // ── Inner holder ─────────────────────────────────────────────────────────
+    &__inner {
+        width: $sidebar-width;
+        display: flex;
+        flex-direction: column;
+    }
+
+    // ── Header: toggle button (left) + title (right) ──────────────────────────
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 12px;
+        border-bottom: 1px solid $sidebar-border-color;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    &__toggle {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: none;
+        background: none;
+        border-radius: 4px;
+        cursor: pointer;
+        color: $sidebar-text-muted;
+
+        &:hover {
+            background: $sidebar-hover-bg;
+        }
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    &__title {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 600;
+        color: $sidebar-text-color;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 1;
+        transition: opacity $sidebar-transition;
+    }
+
+    // ── Navigation ────────────────────────────────────────────────────────────
+    &__nav {
+        flex: 1;
+        padding: 8px 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    &__nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 13px;
+        text-decoration: none;
+        color: $sidebar-text-muted;
+        font-size: 13px;
+        border-left: 3px solid transparent;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: background 100ms ease;
+
+        &:hover {
+            background: $sidebar-hover-bg;
+            color: $sidebar-text-color;
+        }
+
+        &.is--active {
+            border-left-color: $sidebar-active-border-color;
+            color: $sidebar-active-color;
+            background: $sidebar-active-bg;
+            font-weight: 500;
+        }
+    }
+
+    &__nav-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 1;
+        transition: opacity $sidebar-transition;
+    }
+
+    // ── Collapsed state: fade out text, icons remain visible ─────────────────
+    &.is--collapsed {
+        .payone-commerce-platform-sidebar-menu__title,
+        .payone-commerce-platform-sidebar-menu__nav-label {
+            opacity: 0;
+        }
+    }
+}
