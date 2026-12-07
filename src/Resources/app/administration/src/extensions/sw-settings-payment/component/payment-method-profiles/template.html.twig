@@ -1,0 +1,205 @@
+{% block payone_commerce_platform_payment_method_profiles %}
+    <mt-card
+        class="payone-commerce-platform-payment-method-profiles-card"
+        position-identifier="payone-commerce-platform-payment-method-profiles-card"
+        :title="$t('payone-commerce-platform.payment-method.payment-method-profiles.cardTitle')"
+        :isLoading="isLoading"
+    >
+        {% block payone_commerce_platform_payment_method_profiles_toolbar %}
+            <div class="payone-commerce-platform-payment-method-profiles__toolbar">
+                <sw-container columns="1fr 32px minmax(100px, 200px)" gap="0 10px">
+                    {% block payone_commerce_platform_payment_method_profiles_search %}
+                        <sw-simple-search-field
+                            v-model:value="term"
+                            size="small"
+                            variant="form"
+                            @search-term-change="onTermChanged"
+                        />
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_delete_button %}
+                        <mt-button
+                            v-if="acl.can('pcp_payment_profile.deleter')"
+                            :disabled="deleteButtonDisabled"
+                            square
+                            size="small"
+                            class="payone-commerce-platform-payment-method-profiles__delete-button"
+                            @click="onMassDelete"
+                        >
+                            <mt-icon name="regular-trash" size="16px" />
+                        </mt-button>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_link_all %}
+                        <mt-button
+                            variant="secondary"
+                            size="small"
+                            class="payone-commerce-platform-payment-method-profiles__link-all-button"
+                            @click="onNavigateToList"
+                        >
+                            {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.linkAllProfiles') }}
+                        </mt-button>
+                    {% endblock %}
+                </sw-container>
+            </div>
+        {% endblock %}
+
+        {% block payone_commerce_platform_payment_method_profiles_grid %}
+            <template #grid>
+                <sw-entity-listing
+                    v-if="items && items.length > 0"
+                    ref="profilesGrid"
+                    :allowDelete="false"
+                    :items="items"
+                    :repository="repository"
+                    :columns="columns"
+                    :isLoading="isLoading"
+                    :fullPage="false"
+                    :showSettings="false"
+                    @selection-change="onGridSelectionChanged"
+                    @page-change="onPageChange"
+                    @column-sort="onSortColumn"
+                >
+                    {% block payone_commerce_platform_payment_method_profiles_column_sales_channel %}
+                        <template #column-salesChannel="{ item }">
+                            {{ getSalesChannelLabel(item) }}
+                        </template>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_column_active %}
+                        <template #column-active="{ item }">
+                            <mt-icon
+                                v-if="item.active === true"
+                                class="sw-icon--product-status is--active"
+                                name="regular-checkmark-xs"
+                                size="16px"
+                            />
+                            <mt-icon
+                                v-else
+                                class="sw-icon--product-status is--inactive"
+                                name="regular-times-s"
+                                size="16px"
+                            />
+                        </template>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_column_created_at %}
+                        <template #column-createdAt="{ item }">
+                            <sw-time-ago :date="item.createdAt" />
+                        </template>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_actions %}
+                        <template #actions="{ item }">
+                            <sw-context-menu-item
+                                :router-link="{ name: 'payone.payment_profile.detail', params: { id: item.id } }"
+                            >
+                                {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.contextMenuOpen') }}
+                            </sw-context-menu-item>
+
+                            <sw-context-menu-item
+                                :disabled="!acl.can('pcp_payment_profile.editor')"
+                                @click="onContextMenuTestConnection(item)"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.test-connection.contextMenuLabel') }}
+                            </sw-context-menu-item>
+
+                            <sw-context-menu-item
+                                v-if="acl.can('pcp_payment_profile.deleter')"
+                                variant="danger"
+                                @click="onDelete(item.id)"
+                            >
+                                {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.contextMenuDelete') }}
+                            </sw-context-menu-item>
+                        </template>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_action_modals %}
+                        <template #action-modals="{ item }">
+                            <sw-modal
+                                v-if="showDeleteModal === item.id"
+                                @modal-close="onCloseDeleteModal"
+                                :title="$t('payone-commerce-platform.payment-method.payment-method-profiles.delete-modal.title')"
+                                variant="small"
+                            >
+                                <p>
+                                    {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.delete-modal.text') }}
+                                </p>
+
+                                <template #modal-footer>
+                                    <mt-button
+                                        variant="secondary"
+                                        size="small"
+                                        @click="onCloseDeleteModal"
+                                    >
+                                        {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.delete-modal.buttonCancel') }}
+                                    </mt-button>
+
+                                    <mt-button
+                                        variant="critical"
+                                        size="small"
+                                        @click="onConfirmDelete(item)"
+                                    >
+                                        {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.delete-modal.buttonDelete') }}
+                                    </mt-button>
+                                </template>
+                            </sw-modal>
+                        </template>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_payment_method_profiles_pagination %}
+                        <template #pagination>
+                            <sw-pagination
+                                :page="page"
+                                :limit="limit"
+                                :total="total"
+                                :total-visible="7"
+                                @page-change="onPageChange"
+                            ></sw-pagination>
+                        </template>
+                    {% endblock %}
+                </sw-entity-listing>
+
+                {% block payone_commerce_platform_payment_method_profiles_empty_state %}
+                    <sw-empty-state
+                        v-else-if="!isLoading"
+                        :title="$t('payone-commerce-platform.payment-method.payment-method-profiles.emptyTitle')"
+                        :subline="$t('payone-commerce-platform.payment-method.payment-method-profiles.emptySubline')"
+                        :absolute="false"
+                    ></sw-empty-state>
+                {% endblock %}
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_payment_method_profiles_mass_delete_modal %}
+            <sw-modal
+                v-if="showMassDeleteModal"
+                @modal-close="onCloseDeleteModal"
+                :title="$t('payone-commerce-platform.payment-method.payment-method-profiles.mass-delete-modal.title')"
+                variant="small"
+            >
+                <p>
+                    {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.mass-delete-modal.text', selectionCount, { count: selectionCount }) }}
+                </p>
+
+                <template #modal-footer>
+                    <mt-button
+                        variant="secondary"
+                        size="small"
+                        @click="onCloseDeleteModal"
+                    >
+                        {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.mass-delete-modal.buttonCancel') }}
+                    </mt-button>
+
+                    <mt-button
+                        variant="critical"
+                        size="small"
+                        @click="onDeleteProfiles"
+                    >
+                        {{ $t('payone-commerce-platform.payment-method.payment-method-profiles.mass-delete-modal.buttonDelete') }}
+                    </mt-button>
+                </template>
+            </sw-modal>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

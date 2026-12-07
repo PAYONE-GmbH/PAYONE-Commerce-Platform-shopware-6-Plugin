@@ -1,0 +1,103 @@
+.pcp-log-detail-grid {
+    display: flex;
+    flex-direction: column;
+}
+
+.pcp-log-detail-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--color-border-primary-default, #e5e7eb);
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.pcp-log-detail-label {
+    flex: 0 0 13rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary-default, #6b7280);
+}
+
+.pcp-log-detail-link {
+    color: var(--color-text-brand-default, #00457c);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.pcp-log-detail-code {
+    font-family: monospace;
+    font-size: 0.75rem;
+    background: var(--color-background-primary-default, #f3f4f6);
+    padding: 0.125rem 0.375rem;
+    border-radius: 3px;
+}
+
+.pcp-log-detail-json {
+    margin: 0;
+    padding: 1rem;
+    background: var(--color-background-primary-default, #f3f4f6);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+
+    code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+    }
+}
+
+.pcp-log-detail-exchange {
+    & + & {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-border-primary-default, #e5e7eb);
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    &__path {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: monospace;
+        font-size: 0.8125rem;
+    }
+
+    &__duration {
+        font-size: 0.8125rem;
+        color: var(--color-text-secondary-default, #6b7280);
+    }
+
+    &__title {
+        margin: 1rem 0 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    &__empty {
+        font-size: 0.8125rem;
+        color: var(--color-text-secondary-default, #6b7280);
+    }
+
+    .pcp-log-detail-json {
+        max-height: 32rem;
+        overflow-y: auto;
+    }
+}

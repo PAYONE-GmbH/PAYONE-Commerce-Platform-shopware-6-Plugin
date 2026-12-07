@@ -1,0 +1,145 @@
+{% block payone_commerce_platform_log_list %}
+    <sw-page class="payone-commerce-platform-log-list has--payone-commerce-platform--sidebar-menu">
+        {% block payone_commerce_platform_log_list_search_bar %}
+            <template #search-bar>
+                <sw-search-bar
+                    initialSearchType="payone_commerce_platform_log"
+                    :initialSearch="term"
+                    @search="onSearch"
+                ></sw-search-bar>
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_log_list_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>
+                    {{ $t('payone-commerce-platform.log.list.title') }}
+                    <span v-if="!isLoading" class="sw-page__smart-bar-amount">
+                        ({{ total }})
+                    </span>
+                </h2>
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_log_list_content %}
+            <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
+                <div class="payone-commerce-platform-log-list__body">
+                    {% block payone_commerce_platform_log_list_grid %}
+                        <sw-entity-listing
+                            v-if="items"
+                            :items="items"
+                            :columns="columns"
+                            :showSelection="false"
+                            :isLoading="isLoading"
+                        >
+                            {% block payone_commerce_platform_log_list_column_level %}
+                                <template #column-level="{ item }">
+                                    <sw-label :variant="getLevelVariant(item.level)" appearance="pill">
+                                        {{ getLevelLabel(item.level) }}
+                                    </sw-label>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_column_message %}
+                                <template #column-message="{ item }">
+                                    <router-link
+                                        :to="{ name: 'payone.commerce_platform_log.detail', params: { id: item.id } }"
+                                    >
+                                        {{ item.message }}
+                                    </router-link>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_column_payment_method %}
+                                <template #column-paymentMethod="{ item }">
+                                    <router-link
+                                        v-if="item.paymentMethodId && item.paymentMethod"
+                                        :to="{ name: 'sw.settings.payment.detail', params: { id: item.paymentMethodId } }"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        {{ item.paymentMethod.name }}
+                                    </router-link>
+
+                                    <template v-else>–</template>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_column_order %}
+                                <template #column-order="{ item }">
+                                    <router-link
+                                        v-if="item.orderId && item.order"
+                                        :to="{ name: 'sw.order.detail', params: { id: item.orderId } }"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        {{ item.order.orderNumber }}
+                                    </router-link>
+
+                                    <template v-else-if="item.orderId">{{ getShortId(item.orderId) }}</template>
+
+                                    <template v-else>–</template>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_column_environment %}
+                                <template #column-environment="{ item }">
+                                    <sw-label
+                                        v-if="item.environment"
+                                        :variant="getEnvironmentVariant(item.environment)"
+                                        appearance="pill"
+                                    >
+                                        {{ getEnvironmentLabel(item.environment) }}
+                                    </sw-label>
+
+                                    <template v-else>–</template>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_column_created_at %}
+                                <template #column-createdAt="{ item }">
+                                    <sw-time-ago :date="item.createdAt"></sw-time-ago>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_commerce_platform_log_list_pagination %}
+                                <template #pagination>
+                                    <sw-pagination
+                                        :page="page"
+                                        :limit="limit"
+                                        :total="total"
+                                        :total-visible="10"
+                                        @page-change="onPageChange"
+                                    ></sw-pagination>
+                                </template>
+                            {% endblock %}
+                        </sw-entity-listing>
+                    {% endblock %}
+
+                    {% block payone_commerce_platform_log_list_empty_state %}
+                        <sw-empty-state
+                            v-if="!isLoading && !total"
+                            :title="$t('payone-commerce-platform.log.list.emptyTitle')"
+                        ></sw-empty-state>
+                    {% endblock %}
+                </div>
+            </template>
+        {% endblock %}
+
+        {% block payone_commerce_platform_log_list_sidebar %}
+            <template #sidebar>
+                <sw-sidebar>
+                    <sw-sidebar-item
+                        icon="solid-undo"
+                        :title="$t('payone-commerce-platform.log.list.titleSidebarItemRefresh')"
+                        @click="onRefresh"
+                    ></sw-sidebar-item>
+
+                    <payone-commerce-platform-log-sidebar-filter @change="onFilterChanged"></payone-commerce-platform-log-sidebar-filter>
+                </sw-sidebar>
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

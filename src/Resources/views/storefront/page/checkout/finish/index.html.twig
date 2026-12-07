@@ -1,0 +1,19 @@
+{% sw_extends '@Storefront/storefront/page/checkout/finish/index.html.twig' %}
+
+{% block page_checkout_main_content %}
+    {% if page.extensions.pcpStatus.state in ['creating', 'pending', 'unknown'] %}
+        <div
+            class="alert alert-info"
+            role="status"
+            aria-live="polite"
+            data-pcp-status
+            data-pcp-status-url="{{ page.extensions.pcpStatus.url }}"
+            data-pcp-confirmed="{{ 'payone-commerce-platform.paymentConfirmed'|trans|striptags }}"
+            data-pcp-failed="{{ 'payone-commerce-platform.paymentFailed'|trans|striptags }}"
+        >
+            {{ 'payone-commerce-platform.paymentPending'|trans|sw_sanitize }}
+        </div>
+    {% endif %}
+
+    {{ parent() }}
+{% endblock %}

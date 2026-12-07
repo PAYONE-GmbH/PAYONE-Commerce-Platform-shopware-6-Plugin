@@ -1,0 +1,113 @@
+.pcp-order-tab {
+    &__details {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+
+        th,
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--color-border-secondary-default, #e0e6eb);
+            text-align: left;
+            vertical-align: middle;
+            line-height: 20px;
+        }
+
+        th {
+            width: 18%;
+            background: var(--color-background-secondary-default, #f9fafb);
+            color: var(--color-text-secondary-default, #52667a);
+            font-weight: 600;
+        }
+
+        td {
+            width: 32%;
+            word-break: break-word;
+        }
+
+        tr:first-child th,
+        tr:first-child td {
+            border-top: 1px solid var(--color-border-secondary-default, #e0e6eb);
+        }
+    }
+
+    &__amount {
+        font-weight: 600;
+    }
+
+    &__id {
+        font-family: var(--font-family-mono, monospace);
+        font-size: 13px;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--color-border-secondary-default, #e0e6eb);
+    }
+
+    &__payment-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    // Stays on the right even when there are no payment actions.
+    &__refresh {
+        margin-left: auto;
+    }
+
+    &__notice {
+        margin-top: 24px;
+    }
+
+    &__log-message {
+        white-space: normal;
+        word-break: break-word;
+    }
+}
+
+.pcp-order-dialog {
+    .sw-modal__body {
+        padding: 0;
+    }
+
+    .sw-modal__footer {
+        border-top: 1px solid var(--color-border-primary-default, #d1d9e0);
+    }
+
+    &__items {
+        .sw-data-grid__bulk {
+            display: none;
+        }
+
+        // The data grid hides number field controls in its cells; the quantity is meant to be clicked.
+        .sw-data-grid__cell .mt-number-field__controls {
+            display: flex;
+        }
+    }
+
+    &__product {
+        display: flex;
+        flex-direction: column;
+        white-space: normal;
+    }
+
+    &__product-number {
+        color: var(--color-text-secondary-default, #52667a);
+    }
+
+    &__content {
+        padding: 20px 30px;
+
+        .mt-banner,
+        .mt-field--checkbox__container {
+            margin-bottom: 20px;
+        }
+    }
+}

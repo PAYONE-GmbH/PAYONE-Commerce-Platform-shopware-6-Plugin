@@ -1,0 +1,6 @@
+{% set pcp = page.extensions.pcp %}
+
+{# Provider additions next to the order submit button, see AbstractPcpPaymentHandler::storefrontSubmitTemplate(). #}
+{% if pcp and pcp.submitTemplate|default(null) and not pcp.unavailable %}
+    {% sw_include pcp.submitTemplate %}
+{% endif %}

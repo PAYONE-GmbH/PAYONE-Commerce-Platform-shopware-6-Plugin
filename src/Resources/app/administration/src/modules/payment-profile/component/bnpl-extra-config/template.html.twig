@@ -1,0 +1,6 @@
+<div>
+    <mt-text-field v-model="extraConfig.paylaPartnerId" :label="$t('pcpAdmin.paylaPartnerId')" :error="extraConfigErrors.paylaPartnerId" required />
+    <mt-text-field v-model="extraConfig.paylaMerchantId" :label="$t('pcpAdmin.paylaMerchantId')" :error="extraConfigErrors.paylaMerchantId" required />
+    <mt-text-field v-model="extraConfig.bnplTermsUrl" :label="$t('pcpAdmin.bnplTermsUrl')" :error="extraConfigErrors.bnplTermsUrl" required />
+    <mt-text-field v-model="extraConfig.bnplPrivacyUrl" :label="$t('pcpAdmin.bnplPrivacyUrl')" :error="extraConfigErrors.bnplPrivacyUrl" required />
+</div>

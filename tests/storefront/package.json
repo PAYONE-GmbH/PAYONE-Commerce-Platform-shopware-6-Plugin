@@ -1,0 +1,7 @@
+{
+  "name": "pcp-storefront-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test payment.test.mjs" },
+  "devDependencies": { "happy-dom": "20.8.9" }
+}

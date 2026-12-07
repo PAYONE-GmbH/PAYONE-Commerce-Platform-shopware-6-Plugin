@@ -1,0 +1,55 @@
+{% block payone_payment_profile_detail_log %}
+    <div class="payone-payment-profile-detail-log">
+        {% block payone_payment_profile_detail_log_card %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-log-card"
+                :title="$t('payone-commerce-platform.payment-profile.detail.log.cardTitle')"
+                :isLoading="isLoading"
+            >
+                {% block payone_payment_profile_detail_log_empty %}
+                    <div v-if="!isLoading && 0 === total" class="pcp-payment-profile-detail-log-empty">
+                        <mt-icon name="regular-file-text" size="2rem" :color="'var(--color-text-tertiary-default, #9ca3af)'"></mt-icon>
+                        <p>{{ $t('payone-commerce-platform.payment-profile.detail.log.noEntries') }}</p>
+                    </div>
+                {% endblock %}
+
+                {% block payone_payment_profile_detail_log_grid %}
+                    <sw-data-grid
+                        v-if="logEntries && total"
+                        :dataSource="logEntries"
+                        :columns="columns"
+                        :showSelection="false"
+                        :showActions="false"
+                        :isLoading="isLoading"
+                        :plainAppearance="true"
+                        identifier="payone-payment-profile-log"
+                    >
+                        {% block payone_payment_profile_detail_log_column_level %}
+                            <template #column-level="{ item }">
+                                <sw-label :variant="getLevelVariant(item.level)" appearance="pill">
+                                    {{ getLevelLabel(item.level) }}
+                                </sw-label>
+                            </template>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_log_column_message %}
+                            <template #column-message="{ item }">
+                                <router-link
+                                    :to="{ name: 'payone.commerce_platform_log.detail', params: { id: item.id } }"
+                                >
+                                    {{ item.message }}
+                                </router-link>
+                            </template>
+                        {% endblock %}
+
+                        {% block payone_payment_profile_detail_log_column_created_at %}
+                            <template #column-createdAt="{ item }">
+                                <sw-time-ago :date="item.createdAt"></sw-time-ago>
+                            </template>
+                        {% endblock %}
+                    </sw-data-grid>
+                {% endblock %}
+            </mt-card>
+        {% endblock %}
+    </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% block payone_commerce_platform_debit_extra_config %}
+    <mt-card
+        position-identifier="payone-commerce-platform-debit-extra-config-card"
+        :title="$t('payone-commerce-platform.debit-extra-config.cardTitle')"
+    >
+        {% block payone_commerce_platform_debit_extra_config_creditor_id %}
+            <mt-text-field
+                v-model="extraConfig.creditorId"
+                :label="$t('payone-commerce-platform.debit-extra-config.labelCreditorId')"
+                :helpText="$t('payone-commerce-platform.debit-extra-config.helpCreditorId')"
+                :error="extraConfigErrors.creditorId"
+            ></mt-text-field>
+        {% endblock %}
+    </mt-card>
+{% endblock %}

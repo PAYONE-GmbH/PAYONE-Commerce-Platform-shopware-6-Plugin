@@ -1,0 +1,58 @@
+{% block payone_commerce_platform_payment_profile_sidebar_filter %}
+    <sw-sidebar-item
+        class="payone-commerce-platform-payment-profile-sidebar-filter-item"
+        icon="regular-filter"
+        :title="$t('payone-commerce-platform.payment-profile.sidebar-filter.title')"
+        :badge="filterCount"
+    >
+        {% block payone_commerce_platform_payment_profile_sidebar_filter_headline %}
+            <template #headline-content>
+                <a
+                    v-if="filterCount > 0"
+                    @click="onResetFilters"
+                >
+                    {{ $t('sw-sidebar-filter-panel.resetButton') }}
+                </a>
+            </template>
+        {% endblock %}
+
+        <div class="payone-commerce-platform-payment-profile-sidebar-filter">
+            {% block payone_commerce_platform_payment_profile_sidebar_filter_payment_method %}
+                <sw-entity-multi-id-select
+                    v-model:value="filter.paymentMethods"
+                    :repository="paymentMethodRepository"
+                    :criteria="paymentMethodCriteria"
+                    :label="$t('payone-commerce-platform.payment-profile.sidebar-filter.paymentMethodLabel')"
+                    @update:value="onUpdateFilters"
+                ></sw-entity-multi-id-select>
+            {% endblock %}
+
+            {% block payone_commerce_platform_payment_profile_sidebar_filter_sales_channel %}
+                <sw-entity-multi-id-select
+                    v-model:value="filter.salesChannels"
+                    :repository="salesChannelRepository"
+                    :label="$t('payone-commerce-platform.payment-profile.sidebar-filter.salesChannelLabel')"
+                    @update:value="onUpdateFilters"
+                ></sw-entity-multi-id-select>
+            {% endblock %}
+
+            {% block payone_commerce_platform_payment_profile_sidebar_filter_authorization_method %}
+                <mt-select
+                    v-model="filter.authorizationMethod"
+                    :label="$t('payone-commerce-platform.payment-profile.sidebar-filter.authorizationMethodLabel')"
+                    :options="authorizationMethodOptions"
+                    @update:model-value="onUpdateFilters"
+                ></mt-select>
+            {% endblock %}
+
+            {% block payone_commerce_platform_payment_profile_sidebar_filter_active %}
+                <mt-select
+                    v-model="filter.active"
+                    :label="$t('payone-commerce-platform.payment-profile.sidebar-filter.activeLabel')"
+                    :options="activeOptions"
+                    @update:model-value="onUpdateFilters"
+                ></mt-select>
+            {% endblock %}
+        </div>
+    </sw-sidebar-item>
+{% endblock %}

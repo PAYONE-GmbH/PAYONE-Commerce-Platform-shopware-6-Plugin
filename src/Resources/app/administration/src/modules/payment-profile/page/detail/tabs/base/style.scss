@@ -1,0 +1,22 @@
+.payone-payment-profile-detail-base {
+    .mt-banner {
+        margin-bottom: 16px;
+    }
+}
+
+.pcp-payment-profile-detail-base-sales-channel-select {
+    color: var(--color-text-tertiary-default, #9ca3af);
+    margin: 0;
+    .sw-field__error {
+        display: none;
+    }
+}
+
+.pcp-payment-profile-detail-base-credentials-inherit-values {
+    margin: 8px 0;
+    padding-left: 16px;
+}
+
+.pcp-payment-profile-detail-base-credentials-inherit-link {
+    display: inline-block;
+}

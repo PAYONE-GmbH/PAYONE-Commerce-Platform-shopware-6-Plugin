@@ -1,0 +1,31 @@
+.pcp-apple-pay-domain-association__hint {
+    margin: -8px 0 16px;
+    color: var(--color-text-secondary-default);
+    font-size: var(--font-size-xs);
+
+    code {
+        word-break: break-all;
+    }
+}
+
+.pcp-apple-pay-certificate {
+    margin-bottom: 24px;
+
+    &__title {
+        margin-bottom: 4px;
+    }
+
+    &__help {
+        margin-bottom: 16px;
+        color: var(--color-text-secondary-default);
+        font-size: var(--font-size-xs);
+    }
+
+    &__file p {
+        margin: 4px 0 12px;
+    }
+
+    &__expired {
+        color: var(--color-text-critical-default);
+    }
+}

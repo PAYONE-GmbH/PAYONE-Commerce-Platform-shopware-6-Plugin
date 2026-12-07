@@ -1,0 +1,482 @@
+<div class="pcp-order-tab">
+    <sw-loader v-if="loading" />
+
+    <mt-card
+        v-if="!loading && !transactions.length"
+        :title="$t('pcpAdmin.general')"
+    >
+        {{ $t('pcpAdmin.noPayments') }}
+    </mt-card>
+
+    <mt-card
+        v-for="transaction in transactions"
+        :key="transaction.transactionId"
+        class="pcp-order-tab__transaction-card"
+        :position-identifier="'payone-commerce-platform-order-payment-' + transaction.transactionId"
+        :title="transactions.length > 1
+            ? paymentMethodLabel(transaction.method)
+            : $t('pcpAdmin.general')"
+    >
+        <table class="pcp-order-tab__details">
+            <tbody>
+                <tr>
+                    <th>{{ $t('pcpAdmin.paymentMethod') }}</th>
+                    <td>{{ paymentMethodLabel(transaction.method) }}</td>
+                    <th>{{ $t('pcpAdmin.amount') }}</th>
+                    <td class="pcp-order-tab__amount">{{ money(transaction.amount, transaction.currency) }}</td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.status') }}</th>
+                    <td>
+                        <sw-label
+                            :variant="stateVariant(transaction.state)"
+                            appearance="pill"
+                            size="medium"
+                        >
+                            {{ stateLabel(transaction.state) }}
+                        </sw-label>
+                    </td>
+                    <th>{{ $t('pcpAdmin.environment') }}</th>
+                    <td>
+                        <sw-label
+                            :variant="transaction.environment === 'live' ? 'success' : 'warning'"
+                            appearance="pill"
+                            size="medium"
+                        >
+                            {{ environmentLabel(transaction.environment) }}
+                        </sw-label>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.paymentFlow') }}</th>
+                    <td>{{ flowLabel(transaction.flow) }}</td>
+                    <th>{{ $t('pcpAdmin.profileLabel') }}</th>
+                    <td>
+                        <router-link
+                            v-if="transaction.profileId && acl.can('pcp_payment_profile.viewer')"
+                            :to="{
+                                name: 'payone.payment_profile.detail.base',
+                                params: { id: transaction.profileId },
+                            }"
+                        >
+                            {{ $t('pcpAdmin.profile') }}
+                        </router-link>
+                        <template v-else>–</template>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.case') }}</th>
+                    <td colspan="3">
+                        <code class="pcp-order-tab__id">{{ transaction.commerceCaseId || '–' }}</code>
+                    </td>
+                </tr>
+                <tr>
+                    <th>{{ $t('pcpAdmin.checkout') }}</th>
+                    <td colspan="3">
+                        <code class="pcp-order-tab__id">{{ transaction.checkoutId || '–' }}</code>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pcp-order-tab__actions">
+            <div
+                v-if="transaction.checkoutId && acl.can('order.editor')"
+                class="pcp-order-tab__payment-actions"
+            >
+                <mt-button
+                    v-if="transaction.flow === 'order'"
+                    variant="primary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'capture')"
+                >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-euro"
+                            :size="size"
+                        />
+                    </template>
+                    {{ $t('pcpAdmin.capture') }}
+                </mt-button>
+
+                <mt-button
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'refund')"
+                >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-undo"
+                            :size="size"
+                        />
+                    </template>
+                    {{ $t('pcpAdmin.refund') }}
+                </mt-button>
+
+                <mt-button
+                    v-if="transaction.flow === 'order'"
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'cancel')"
+                >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-times"
+                            :size="size"
+                        />
+                    </template>
+                    {{ $t('pcpAdmin.cancel') }}
+                </mt-button>
+
+                <mt-button
+                    v-if="transaction.pausable && transaction.state === 'paid'"
+                    variant="secondary"
+                    :disabled="loading || unresolved(transaction)"
+                    @click="open(transaction, 'pause')"
+                >
+                    <template #iconFront="{ size }">
+                        <mt-icon
+                            name="regular-pause"
+                            :size="size"
+                        />
+                    </template>
+                    {{ $t('pcpAdmin.pause') }}
+                </mt-button>
+            </div>
+
+            <mt-button
+                v-if="acl.can('order.editor')"
+                v-tooltip="{ message: $t('pcpAdmin.refreshHint'), width: 280 }"
+                class="pcp-order-tab__refresh"
+                variant="secondary"
+                ghost
+                :disabled="loading"
+                @click="refresh(transaction)"
+            >
+                <template #iconFront="{ size }">
+                    <mt-icon
+                        name="regular-sync"
+                        :size="size"
+                    />
+                </template>
+
+                {{ $t('pcpAdmin.refresh') }}
+
+                <template #iconBack="{ size }">
+                    <mt-icon
+                        name="regular-info-circle"
+                        :size="size"
+                    />
+                </template>
+            </mt-button>
+        </div>
+
+        <mt-banner
+            v-if="transaction.flow === 'execution'"
+            class="pcp-order-tab__notice"
+            variant="info"
+        >
+            {{ $t('pcpAdmin.executionFlow') }}
+        </mt-banner>
+
+        <mt-banner
+            v-if="unresolved(transaction)"
+            class="pcp-order-tab__notice"
+            variant="warning"
+        >
+            {{ $t('pcpAdmin.operationUnresolved') }}
+        </mt-banner>
+    </mt-card>
+
+    <mt-card
+        v-if="!loading && acl.can('pcp_log.viewer')"
+        position-identifier="payone-commerce-platform-order-api-log"
+        :title="$t('pcpAdmin.logs.apiTitle')"
+    >
+        <sw-data-grid
+            v-if="apiLogs.length"
+            :dataSource="apiLogs"
+            :columns="apiLogColumns"
+            :showSelection="false"
+            :showActions="true"
+            :allowInlineEdit="false"
+        >
+            <template #column-message="{ item }">
+                <span class="pcp-order-tab__log-message">
+                    {{ item.message }}
+                </span>
+            </template>
+
+            <template #column-type="{ item }">
+                {{ logTypeLabel(item.type) }}
+            </template>
+
+            <template #column-environment="{ item }">
+                {{ item.environment ? environmentLabel(item.environment) : '–' }}
+            </template>
+
+            <template #column-createdAt="{ item }">
+                <sw-time-ago :date="item.createdAt"></sw-time-ago>
+            </template>
+
+            <template #actions="{ item }">
+                <sw-context-menu-item
+                    :router-link="{
+                        name: 'payone.commerce_platform_log.detail',
+                        params: { id: item.id },
+                    }"
+                >
+                    {{ $t('pcpAdmin.logs.open') }}
+                </sw-context-menu-item>
+            </template>
+        </sw-data-grid>
+
+        <sw-empty-state
+            v-else
+            :absolute="false"
+            :title="$t('pcpAdmin.logs.apiEmpty')"
+            :subline="$t('pcpAdmin.logs.apiEmptySubline')"
+        ></sw-empty-state>
+    </mt-card>
+
+    <mt-card
+        v-if="!loading && acl.can('pcp_log.viewer')"
+        position-identifier="payone-commerce-platform-order-status-log"
+        :title="$t('pcpAdmin.logs.statusTitle')"
+    >
+        <sw-data-grid
+            v-if="statusLogs.length"
+            :dataSource="statusLogs"
+            :columns="statusLogColumns"
+            :showSelection="false"
+            :showActions="true"
+            :allowInlineEdit="false"
+        >
+            <template #column-message="{ item }">
+                <span class="pcp-order-tab__log-message">
+                    {{ item.message }}
+                </span>
+            </template>
+
+            <template #column-type="{ item }">
+                {{ logTypeLabel(item.type) }}
+            </template>
+
+            <template #column-createdAt="{ item }">
+                <sw-time-ago :date="item.createdAt"></sw-time-ago>
+            </template>
+
+            <template #actions="{ item }">
+                <sw-context-menu-item
+                    :router-link="{
+                        name: 'payone.commerce_platform_log.detail',
+                        params: { id: item.id },
+                    }"
+                >
+                    {{ $t('pcpAdmin.logs.open') }}
+                </sw-context-menu-item>
+            </template>
+        </sw-data-grid>
+
+        <sw-empty-state
+            v-else
+            :absolute="false"
+            :title="$t('pcpAdmin.logs.statusEmpty')"
+            :subline="$t('pcpAdmin.logs.statusEmptySubline')"
+        ></sw-empty-state>
+    </mt-card>
+
+    <mt-card
+        v-if="!loading && hasOperations"
+        position-identifier="payone-commerce-platform-order-operations"
+        :title="$t('pcpAdmin.operations.title')"
+    >
+        <sw-data-grid
+            :dataSource="operationRows"
+            :columns="operationColumns"
+            :showSelection="false"
+            :showActions="false"
+            :allowInlineEdit="false"
+        >
+            <template #column-transactionMethod="{ item }">
+                {{ paymentMethodLabel(item.transactionMethod) }}
+            </template>
+
+            <template #column-source="{ item }">
+                {{ operationSourceLabel(item.source) }}
+            </template>
+
+            <template #column-state="{ item }">
+                {{ stateLabel(item.state) }}
+            </template>
+        </sw-data-grid>
+    </mt-card>
+
+    <sw-modal
+        v-if="selected"
+        class="pcp-order-dialog"
+        :title="$t('pcpAdmin.' + action)"
+        :variant="action === 'pause' ? 'default' : 'large'"
+        @modal-close="selected = null"
+    >
+        <div
+            v-if="action === 'pause'"
+            class="pcp-order-dialog__content"
+        >
+            <mt-banner variant="warning">
+                {{ $t('pcpAdmin.pauseWarning') }}
+            </mt-banner>
+            <mt-checkbox
+                v-model:checked="executionFlowAccepted"
+                :label="$t('pcpAdmin.acceptExecutionFlow')"
+            />
+            <mt-text-field
+                v-model="reason"
+                :label="$t('pcpAdmin.reason')"
+                :max-length="255"
+            />
+        </div>
+
+        <template v-else>
+            <div
+                v-if="fullOnly"
+                class="pcp-order-dialog__content"
+            >
+                <mt-banner variant="warning">
+                    {{ $t('pcpAdmin.discountFullOnly') }}
+                </mt-banner>
+            </div>
+
+            <sw-data-grid
+                v-else
+                class="pcp-order-dialog__items"
+                :dataSource="dialogItems"
+                :columns="itemColumns"
+                :showActions="false"
+                :showSelection="true"
+                :allowInlineEdit="false"
+                :compactMode="false"
+                :isRecordSelectable="(item) => item.max > 0"
+                @selection-change="updateSelection"
+            >
+                <template #column-label="{ item }">
+                    <div class="pcp-order-dialog__product">
+                        <span>{{ item.label }}</span>
+                        <small
+                            v-if="item.productNumber"
+                            class="pcp-order-dialog__product-number"
+                        >
+                            {{ $t('pcpAdmin.dialog.productNumber') }}: {{ item.productNumber }}
+                        </small>
+                    </div>
+                </template>
+
+                <template #column-quantity="{ item }">
+                    <mt-number-field
+                        v-model="item.quantity"
+                        :min="0"
+                        :max="item.max"
+                        :step="1"
+                        :disabled="item.max <= 0 || !item.selected"
+                    />
+                </template>
+
+                <template #column-unitPrice="{ item }">
+                    {{ money(item.unitPrice, selected.currency) }}
+                </template>
+            </sw-data-grid>
+
+            <div class="pcp-order-dialog__content">
+                <sw-container
+                    columns="1fr 1fr"
+                    gap="0 32px"
+                >
+                    <mt-text-field
+                        :model-value="money(selected.amount, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.orderAmount')"
+                        disabled
+                    />
+
+                    <mt-text-field
+                        :model-value="money(dialogAmounts.done, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.done.' + action)"
+                        disabled
+                    />
+
+                    <mt-text-field
+                        :model-value="money(dialogAmounts.remaining, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.remaining')"
+                        disabled
+                    />
+
+                    <mt-number-field
+                        v-if="isExecutionRefund"
+                        v-model="refundAmount"
+                        number-type="float"
+                        :digits="2"
+                        :min="0"
+                        :max="dialogAmounts.remaining / 100"
+                        :label="$t('pcpAdmin.dialog.amount.' + action)"
+                    />
+
+                    <mt-text-field
+                        v-else
+                        :model-value="money(selectionAmount, selected.currency)"
+                        :label="$t('pcpAdmin.dialog.amount.' + action)"
+                        disabled
+                    />
+                </sw-container>
+
+                <mt-checkbox
+                    v-if="action === 'capture'"
+                    v-model:checked="final"
+                    :label="$t('pcpAdmin.finalCapture')"
+                />
+
+                <mt-text-field
+                    v-model="reason"
+                    :label="$t('pcpAdmin.reason')"
+                    :max-length="255"
+                />
+            </div>
+        </template>
+
+        <template #modal-footer>
+            <mt-button
+                variant="secondary"
+                :disabled="loading"
+                @click="selected = null"
+            >
+                {{ $t('global.default.cancel') }}
+            </mt-button>
+
+            <mt-button
+                v-if="action === 'pause'"
+                variant="primary"
+                :disabled="loading || !executionFlowAccepted"
+                @click="execute(false)"
+            >
+                {{ $t('pcpAdmin.execute') }}
+            </mt-button>
+
+            <template v-else>
+                <mt-button
+                    v-if="!fullOnly"
+                    variant="primary"
+                    :disabled="!canExecuteSelection"
+                    @click="execute(false)"
+                >
+                    {{ $t('pcpAdmin.dialog.submit.' + action) }}
+                </mt-button>
+
+                <mt-button
+                    variant="primary"
+                    :disabled="loading || dialogAmounts.remaining <= 0"
+                    @click="execute(true)"
+                >
+                    {{ $t('pcpAdmin.dialog.submitFull.' + action) }}
+                </mt-button>
+            </template>
+        </template>
+    </sw-modal>
+</div>

@@ -1,0 +1,189 @@
+{% block payone_payment_profile_list %}
+    <sw-page class="payone-payment-profile-list has--payone-commerce-platform--sidebar-menu">
+        {% block payone_payment_profile_list_search_bar %}
+            <template #search-bar>
+                <sw-search-bar
+                    initialSearchType="payone_commerce_platform_payment_profile"
+                    :initialSearch="term"
+                    @search="onSearch"
+                ></sw-search-bar>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_list_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>
+                    {{ $t('payone-commerce-platform.payment-profile.list.title') }}
+                    <span v-if="!isLoading" class="sw-page__smart-bar-amount">
+                        ({{ total }})
+                    </span>
+                </h2>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_list_smart_bar_actions %}
+            <template #smart-bar-actions>
+                <mt-button
+                    variant="secondary"
+                    size="default"
+                    :is-loading="isTestingAll"
+                    :disabled="!total || !acl.can('pcp_payment_profile.editor')"
+                    @click="onClickTestAll"
+                >
+                    {{ $t('payone-commerce-platform.payment-profile.test-connection.buttonTestAll') }}
+                </mt-button>
+
+                <mt-button
+                    variant="primary"
+                    size="default"
+                    :disabled="!acl.can('pcp_payment_profile.creator')"
+                    @click="onClickCreate"
+                >
+                    {{ $t('payone-commerce-platform.payment-profile.list.buttonCreate') }}
+                </mt-button>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_list_content %}
+            <template #content>
+                <payone-commerce-platform-sidebar-menu></payone-commerce-platform-sidebar-menu>
+
+                <div class="payone-payment-profile-list__body">
+                    {% block payone_payment_profile_list_grid %}
+                        <sw-entity-listing
+                            v-if="items"
+                            :items="items"
+                            :repository="repository"
+                            :columns="columns"
+                            :detailRoute="'payone.payment_profile.detail'"
+                            :showSelection="false"
+                            :allowEdit="acl.can('pcp_payment_profile.editor')"
+                            :allowDelete="acl.can('pcp_payment_profile.deleter')"
+                            :isLoading="isLoading"
+                        >
+                            {% block payone_payment_profile_list_column_payment_method %}
+                                <template #column-paymentMethod="{ item }">
+                                    <span
+                                        v-if="'testing' === testResults[item.id]"
+                                        class="payone-payment-profile-list__connection-status payone-payment-profile-list__connection-status-spinner"
+                                    >
+                                        <mt-loader size="16px" :backdrop="false" />
+                                    </span>
+                                    <mt-icon
+                                        v-else-if="testResults[item.id]?.success === true"
+                                        class="payone-payment-profile-list__connection-status sw-icon--product-status is--active"
+                                        name="regular-checkmark-xs"
+                                        size="16px"
+                                        v-tooltip="{ message: $t('payone-commerce-platform.payment-profile.test-connection.messageSuccess') }"
+                                    />
+                                    <mt-icon
+                                        v-else-if="testResults[item.id]?.success === false"
+                                        class="payone-payment-profile-list__connection-status sw-icon--product-status is--inactive"
+                                        name="regular-times-s"
+                                        size="16px"
+                                        v-tooltip="{ message: escapeHtml(testResults[item.id].message) || $t('payone-commerce-platform.payment-profile.test-connection.messageError') }"
+                                    />
+
+                                    <router-link
+                                        v-if="item.paymentMethod"
+                                        :to="{ name: 'sw.settings.payment.detail', params: { id: item.paymentMethodId } }"
+                                    >
+                                        {{ item.paymentMethod.name }}
+                                    </router-link>
+                                    <template v-else>
+                                        {{ item.paymentMethodId }}
+                                    </template>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_column_authorization_method %}
+                                <template #column-authorizationMethod="{ item }">
+                                    {{ getAuthorizationMethodLabel(item.authorizationMethod) }}
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_column_sales_channel %}
+                                <template #column-salesChannel="{ item }">
+                                    {{ getSalesChannelLabel(item) }}
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_column_active %}
+                                <template #column-active="{ item }">
+                                    <mt-icon
+                                        v-if="item.active === true"
+                                        class="sw-icon--product-status is--active"
+                                        name="regular-checkmark-xs"
+                                        size="16px"
+                                    />
+                                    <mt-icon
+                                        v-else
+                                        class="sw-icon--product-status is--inactive"
+                                        name="regular-times-s"
+                                        size="16px"
+                                    />
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_more_actions %}
+                                <template #more-actions="{ item }">
+                                    <sw-context-menu-item
+                                        :disabled="!acl.can('pcp_payment_profile.editor')"
+                                        @click="onContextMenuTestConnection(item)"
+                                    >
+                                        {{ $t('payone-commerce-platform.payment-profile.test-connection.contextMenuLabel') }}
+                                    </sw-context-menu-item>
+                                </template>
+                            {% endblock %}
+
+                            {% block payone_payment_profile_list_pagination %}
+                                <template #pagination>
+                                    <sw-pagination
+                                        :page="page"
+                                        :limit="limit"
+                                        :total="total"
+                                        :total-visible="10"
+                                        @page-change="onPageChange"
+                                    ></sw-pagination>
+                                </template>
+                            {% endblock %}
+                        </sw-entity-listing>
+                    {% endblock %}
+
+                    {% block payone_payment_profile_list_empty_state %}
+                        <sw-empty-state
+                            v-if="!isLoading && !total"
+                            :title="$t('payone-commerce-platform.payment-profile.list.emptyTitle')"
+                            :subline="$t('payone-commerce-platform.payment-profile.list.emptySubline')"
+                        >
+                            <template #actions>
+                                <mt-button
+                                    variant="primary"
+                                    size="default"
+                                    :disabled="!acl.can('pcp_payment_profile.creator')"
+                                    @click="onClickCreate"
+                                >
+                                    {{ $t('payone-commerce-platform.payment-profile.list.buttonCreate') }}
+                                </mt-button>
+                            </template>
+                        </sw-empty-state>
+                    {% endblock %}
+                </div>
+            </template>
+        {% endblock %}
+
+        {% block payone_payment_profile_list_sidebar %}
+            <template #sidebar>
+                <sw-sidebar>
+                    <sw-sidebar-item
+                        icon="solid-undo"
+                        :title="$t('payone-commerce-platform.payment-profile.list.titleSidebarItemRefresh')"
+                        @click="onRefresh"
+                    ></sw-sidebar-item>
+
+                    <payone-commerce-platform-payment-profile-sidebar-filter @change="onFilterChanged"></payone-commerce-platform-payment-profile-sidebar-filter>
+                </sw-sidebar>
+            </template>
+        {% endblock %}
+    </sw-page>
+{% endblock %}

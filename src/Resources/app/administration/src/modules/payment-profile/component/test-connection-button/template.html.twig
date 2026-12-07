@@ -1,0 +1,10 @@
+{% block payone_commerce_platform_test_connection_button %}
+    <mt-button
+        variant="secondary"
+        size="default"
+        :is-loading="isTesting"
+        @click="onClick"
+    >
+        {{ $t('payone-commerce-platform.payment-profile.test-connection.button') }}
+    </mt-button>
+{% endblock %}

@@ -1,0 +1,14 @@
+# Not part of the archive GitHub builds from a tag, which Packagist uses as the dist of a version. The plugin
+# needs src (with the built assets), composer.json, LICENSE and the docs; development and CI files stay out.
+/.editorconfig         export-ignore
+/.gitattributes        export-ignore
+/.github               export-ignore
+/.gitignore            export-ignore
+/.gitlab               export-ignore
+/.gitlab-ci.yml        export-ignore
+/.lurch-config.json    export-ignore
+/Taskfile.yml          export-ignore
+/dev-ops               export-ignore
+/docs                  export-ignore
+/scripts               export-ignore
+/tests                 export-ignore

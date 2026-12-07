@@ -1,0 +1,16 @@
+---
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    # Shopware itself is pinned by the plugin constraint, only the other packages get update PRs.
+    ignore:
+      - dependency-name: shopware/*
+

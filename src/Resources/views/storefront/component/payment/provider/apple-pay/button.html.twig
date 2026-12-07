@@ -1,0 +1,13 @@
+{# Apple Pay button next to the order submit button. Rendered by pcp-submit.html.twig. #}
+{# Apple's SDK brings Apple Pay to Chrome and Firefox; the plugin JS hides the submit button once this is ready. #}
+<script src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"></script>
+
+<apple-pay-button
+    class="pcp-apple-pay-button"
+    data-pcp-apple-pay-button
+    buttonstyle="black"
+    type="check-out"
+    locale="{{ app.request.locale }}"
+    style="--apple-pay-button-width: 100%; --apple-pay-button-height: 48px;"
+    hidden
+></apple-pay-button>
