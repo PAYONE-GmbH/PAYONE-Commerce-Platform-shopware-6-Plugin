@@ -348,6 +348,21 @@ final readonly class TransactionStore
     }
 
     /**
+     * The transaction behind a return token, as long as its return window is open (see {@see self::returnUrl()}).
+     *
+     * @return TransactionRecord|null
+     */
+    public function findByReturnToken(string $token): array|null
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT * FROM payone_commerce_platform_transaction WHERE return_token = :token AND return_pending_until > UTC_TIMESTAMP(3)',
+            [ 'token' => $token ],
+        );
+
+        return false === $row ? null : $this->decode($row);
+    }
+
+    /**
      * @template TResult
      * @param callable(TransactionRecord): TResult $callback
      * @return TResult

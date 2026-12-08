@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\PaymentMethod\PaymentMethodDto;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
 use PayoneCommercePlatform\Shopware6\Integration\Persistence\TransactionStore;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use Shopware\Core\Checkout\Cart\Cart;
@@ -78,6 +79,20 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
     }
 
     /**
+     * Values for the submit template (see storefrontSubmitTemplate()) that depend on the environment or currency,
+     * e.g. an SDK URL. Like storefrontOptions(), everything returned here is public.
+     *
+     * @return array<string, mixed>
+     */
+    public function storefrontSubmitOptions(
+        PaymentProfileConfigStruct $profile,
+        Environment $environment,
+        string $currency,
+    ): array {
+        return [];
+    }
+
+    /**
      * Checks the order itself right before PAYONE is called. The checkout gateway decides with the customer's
      * current addresses, which on the order edit page can differ from the addresses of the order.
      *
@@ -85,6 +100,15 @@ abstract class AbstractPcpPaymentHandler extends AbstractPaymentHandler
      */
     public function assertAvailableFor(OrderEntity $order, PaymentProfileConfigStruct $profile): void
     {
+    }
+
+    /**
+     * True when the customer approves the created payment on a page of the shop (e.g. the PayPal button of the
+     * PayPal JavaScript SDK flow) instead of being redirected to the URL PAYONE returns.
+     */
+    public function approvesInStorefront(PaymentMethodDto $method): bool
+    {
+        return false;
     }
 
     #[\Override]

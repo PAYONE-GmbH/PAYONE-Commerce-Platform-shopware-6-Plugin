@@ -13,7 +13,14 @@
         "bnplPrivacy": "Privacy information",
         "paymentPending": "Your payment is being checked. Please do not initiate another payment. Its status will update automatically.",
         "paymentConfirmed": "Your payment has been confirmed.",
-        "paymentFailed": "Your payment has not been confirmed. Please check its status in your account."
+        "paymentFailed": "Your payment has not been confirmed. Please check its status in your account.",
+        "paypalTitle": "Pay with PayPal",
+        "paypalIntro": "Your order has been placed. Please complete the payment with PayPal now.",
+        "paypalProcessing": "Confirming your PayPal payment …",
+        "paypalCancelled": "You cancelled the PayPal payment. You can try again.",
+        "paypalError": "The PayPal payment could not be completed. Please try again.",
+        "paypalRetry": "Try again",
+        "paypalLeave": "Continue without PayPal payment"
     },
     "error": {
         "CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR": "Your payment details could not be validated. Please check your entries and try again.",

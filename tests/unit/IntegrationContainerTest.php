@@ -55,6 +55,7 @@ final class IntegrationContainerTest extends TestCase
         $container->register('validator', \Symfony\Component\Validator\Validator\ValidatorInterface::class)->setSynthetic(true)->setPublic(true);
         $container->register('monolog.logger.payone_commerce_platform', LoggerInterface::class)->setSynthetic(true)->setPublic(true);
         $container->register('shopware.filesystem.private', \League\Flysystem\FilesystemOperator::class)->setSynthetic(true)->setPublic(true);
+        $container->register(\Shopware\Storefront\Page\GenericPageLoader::class, \Shopware\Storefront\Page\GenericPageLoaderInterface::class)->setSynthetic(true)->setPublic(true);
         $container->register('cache.rate_limiter', \Psr\Cache\CacheItemPoolInterface::class)->setSynthetic(true)->setPublic(true);
         $container->register(\Symfony\Component\Filesystem\Filesystem::class, \Symfony\Component\Filesystem\Filesystem::class)->setSynthetic(true)->setPublic(true);
         $container->register(

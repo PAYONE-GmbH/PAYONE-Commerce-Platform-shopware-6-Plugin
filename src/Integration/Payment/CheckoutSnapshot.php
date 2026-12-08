@@ -18,7 +18,7 @@ use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
  *     checkoutId?: string|null, commerceCaseId?: string|null, amount?: int|null, currency?: string|null,
  *     checkoutStatus?: string|null, paymentStatus?: string|null, status?: string|null, executionId?: string|null,
  *     paymentId?: string|null, amounts?: Amounts, allowedActions?: list<string>, items?: list<SnapshotItem>,
- *     requestedItems?: list<RequestedItem>, needsRefresh?: bool, syncedAt?: string|null
+ *     requestedItems?: list<RequestedItem>, needsRefresh?: bool, syncedAt?: string|null, payPalOrderId?: string|null
  * }
  */
 final class CheckoutSnapshot
@@ -104,6 +104,7 @@ final class CheckoutSnapshot
             'executionId',
             'paymentId',
             'syncedAt',
+            'payPalOrderId',
         ] as $key) {
             if (array_key_exists($key, $data)) {
                 $snapshot[$key] = ArrayData::nullableString($data, $key);

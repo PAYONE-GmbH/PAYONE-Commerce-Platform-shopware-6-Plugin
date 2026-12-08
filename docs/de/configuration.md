@@ -73,10 +73,19 @@ Entität `payone_commerce_platform_payment_profile` ([PaymentProfileDefinition.p
 | Kreditkarte (`pcp_card`)                                                                               | `allowedCardSchemes` (Standard: visa, amex, mastercard, maestro, jcb, diners), `showCardholderName`, rund 50 Gestaltungsfelder des gehosteten Kartenformulars, Icons, `customTextConfig` |
 | Apple Pay (`pcp_apple_pay`)                                                                            | `merchantIdentifier` (Pflicht), `displayName`, `domainName` (ohne Protokoll), `supportedNetworks`, `domainAssociation`; Zertifikat und privater Schlüssel werden separat hochgeladen     |
 | Google Pay (`pcp_google_pay`)                                                                          | `merchantId` (Google), `merchantName`, `buttonColor`, `buttonType`                                                                                                                       |
-| PayPal (`pcp_paypal_v2`)                                                                               | `addressSelectionAtPayPal`, `javaScriptSdkFlow`                                                                                                                                          |
+| PayPal (`pcp_paypal_v2`)                                                                               | `addressSelectionAtPayPal`, `javaScriptSdkFlow`, `payPalMerchantId` (Live), `payLaterEnabled` |
 | SEPA-Lastschrift (`pcp_debit`)                                                                         | `creditorId` (Pflicht)                                                                                                                                                                   |
 | Gesicherter Rechnungskauf / gesicherte Lastschrift (`pcp_secured_invoice`, `pcp_secured_direct_debit`) | `paylaPartnerId`, `paylaMerchantId`, `bnplTermsUrl`, `bnplPrivacyUrl` (HTTPS erforderlich)                                                                                               |
 | Wero (`pcp_wero`)                                                                                      | `captureTrigger` (PAYONE unterstützt für Wero noch keine Vorautorisierung), `allowedCountries` (Standard DE, BE)                                                                         |
+
+### PayPal JavaScript SDK Flow
+
+Mit `javaScriptSdkFlow` ersetzt der PayPal-Button (PayPal JavaScript SDK) auf der Bestellbestätigungsseite den Bestell-Button. Beim Klick wird die Bestellung angelegt, PAYONE erzeugt die PayPal-Order (`javaScriptSdkFlow: true`), und der Kunde bestätigt sie im PayPal-Fenster. Danach bestätigt der Shop die Freigabe bei PAYONE (`complete-order` mit `CONFIRM_ORDER_STATUS`) und leitet zur Abschlussseite weiter. Schließt der Kunde das PayPal-Fenster, kann er auf einer eigenen Seite (`/pcp/paypal/{token}`) erneut bezahlen.
+
+- Der Button wird immer mit der PayPal-Client-ID von PAYONE gerendert (Test und Live fest hinterlegt).
+- `payPalMerchantId`: Ihre PayPal Merchant ID für Live (13 Zeichen). Im Testmodus wird die feste Test-Merchant-ID `3QK84QGGJE5HW` verwendet. Fehlt sie im Live-Modus oder ist ungültig, wird automatisch die Weiterleitung verwendet.
+- `payLaterEnabled`: zeigt zusätzlich den „Später bezahlen“-Button von PayPal (sonst wird er mit `disable-funding=paylater` ausgeblendet).
+- Das SDK wird von `https://www.paypal.com/sdk/js` geladen. Wer eine Content-Security-Policy setzt, muss `*.paypal.com` (und `*.paypalobjects.com`) für `script-src`, `frame-src`, `img-src` und `connect-src` erlauben.
 
 Hinweise zur Einrichtung je Zahlungsart (Apple-Pay-Zertifikat, Domain-Verifizierung, Google-Pay-Merchant, BNPL-URLs) stehen in [INTEGRATION.md](../../INTEGRATION.md).
 

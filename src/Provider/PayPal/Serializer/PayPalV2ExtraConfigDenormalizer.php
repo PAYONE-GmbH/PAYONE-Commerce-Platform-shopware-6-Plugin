@@ -28,6 +28,8 @@ final class PayPalV2ExtraConfigDenormalizer implements PcpExtraConfigDenormalize
         return new PayPalV2ExtraConfig(
             addressSelectionAtPayPal: (bool) ($data['addressSelectionAtPayPal'] ?? false),
             javaScriptSdkFlow: (bool) ($data['javaScriptSdkFlow'] ?? false),
+            payPalMerchantId: \is_string($data['payPalMerchantId'] ?? null) ? trim($data['payPalMerchantId']) : '',
+            payLaterEnabled: (bool) ($data['payLaterEnabled'] ?? false),
         );
     }
 

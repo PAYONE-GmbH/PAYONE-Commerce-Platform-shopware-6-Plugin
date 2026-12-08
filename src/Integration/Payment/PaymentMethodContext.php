@@ -6,6 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 
 use PayoneCommercePlatform\Shopware6\Core\Payone\Dto\Common\CustomerDeviceDto;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\AuthorizationMode;
+use PayoneCommercePlatform\Shopware6\Core\Payone\Enum\Environment;
 use PayoneCommercePlatform\Shopware6\Struct\PaymentProfileConfigStruct;
 use PayoneCommercePlatform\Shopware6\Struct\PcpExtraConfigInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,6 +22,8 @@ final readonly class PaymentMethodContext
         public Request $request,
         public string $returnUrl,
         public string $reference,
+        /** PAYONE environment of this payment attempt, null where it is not known (live is assumed then). */
+        public Environment|null $environment = null,
     ) {
     }
 

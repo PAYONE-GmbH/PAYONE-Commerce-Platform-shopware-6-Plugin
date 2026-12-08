@@ -161,7 +161,11 @@
             "labelAddressSelectionAtPayPal": "Adressauswahl bei PayPal erlauben",
             "helpAddressSelectionAtPayPal": "Wenn aktiviert, kann der Kunde beim PayPal Express Checkout eine abweichende Lieferadresse wählen. Wenn deaktiviert, wird die im Shop-Checkout hinterlegte Adresse verwendet. Wird bei Bestellungen mit digitalen Gütern ignoriert.",
             "labelJavaScriptSdkFlow": "PayPal JavaScript SDK Flow verwenden",
-            "helpJavaScriptSdkFlow": "Legt fest, ob für diesen Checkout der PayPal JavaScript SDK Integrationsflow verwendet wird."
+            "helpJavaScriptSdkFlow": "Wenn aktiviert, bestätigt der Kunde die Zahlung nach dem Absenden der Bestellung mit dem PayPal-Button im Shop statt über eine Weiterleitung. Im Live-Modus ist dafür die PayPal Merchant ID nötig, sonst wird die Weiterleitung verwendet.",
+            "labelPayLaterEnabled": "PayPal „Später bezahlen“-Button anzeigen",
+            "helpPayLaterEnabled": "Zeigt im PayPal JavaScript SDK Flow zusätzlich den „Später bezahlen“-Button von PayPal an.",
+            "labelPayPalMerchantId": "PayPal Merchant ID (Live)",
+            "helpPayPalMerchantId": "Ihre PayPal Merchant ID (Konto-ID, 13 Zeichen) für den PayPal JavaScript SDK Flow im Live-Modus. Im Testmodus wird automatisch die Test-Merchant-ID von PAYONE verwendet."
         },
         "wero-extra-config": {
             "cardTitle": "Wero",
