@@ -6,7 +6,7 @@ Shopware-6.7-Plugin, das einen Shop an die **PAYONE Commerce Platform (PCP)** an
 
 - **Paket:** `payone-gmbh/pcp-shopware-6`, Plugin-Klasse `PayoneCommercePlatform\Shopware6\PayoneCommercePlatform`, Version 7.0.0, Lizenz MIT.
 - **Entwickelt von** der Net Inventors GmbH für die PAYONE GmbH. Entwickelt wird in GitLab; Releases erscheinen im PAYONE-Repository auf GitHub (siehe [Release](release.md)).
-- **Voraussetzungen:** PHP ≥ 8.2, Shopware 6.7 (`shopware/core`, `administration`, `storefront` ≥ 6.7.0.0 < 6.8), PAYONE-Server-SDK `payone-gmbh/pcp-serversdk-php` ^1.14, `netinventors/shopware6-plugin-installer` ^7.1.1. Im Browser: PAYONE-Client-SDK `pcp-client-javascript-sdk` 1.4.0 (im Storefront-Build enthalten).
+- **Voraussetzungen:** PHP ≥ 8.3, Shopware 6.7 (`shopware/core`, `administration`, `storefront` ≥ 6.7.0.0 < 6.8), PAYONE-Server-SDK `payone-gmbh/pcp-serversdk-php` ^1.14, `netinventors/shopware6-plugin-installer` ^7.1.1. Im Browser: PAYONE-Client-SDK `pcp-client-javascript-sdk` 1.4.0 (im Storefront-Build enthalten).
 - **Einrichtungsanleitung für Kunden:** [INTEGRATION.md](../../INTEGRATION.md). Sie liegt dem Release-ZIP bei und beschreibt Einrichtung, Webhooks, Aftersales und den Teststand.
 
 ## Zahlungsarten

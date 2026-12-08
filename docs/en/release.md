@@ -96,7 +96,7 @@ If `main` is missing in `7.0`, first catch up on step 11 of the last release.
 git push netinventors-github netinventors-gitlab/7.0:refs/heads/release/X.Y.Z
 ```
 
-In the fork this starts the *Release* workflow, but there it only runs the tests ([ci.yml](../../.github/workflows/ci.yml): ECS, Psalm and PHPUnit for PHP 8.2 to 8.5). All other jobs are skipped in the fork. Wait for the run under *Actions* in the fork; it has to be green.
+In the fork this starts the *Release* workflow, but there it only runs the tests ([ci.yml](../../.github/workflows/ci.yml): ECS, Psalm and PHPUnit for PHP 8.3 to 8.5). All other jobs are skipped in the fork. Wait for the run under *Actions* in the fork; it has to be green.
 
 If a test fails, fix it in GitLab (step 2) and push the branch again: `git push -f netinventors-github netinventors-gitlab/7.0:refs/heads/release/X.Y.Z`.
 
@@ -130,7 +130,7 @@ Merging alone does not publish anything yet.
 This starts the *Release* workflow. Without approval only these two jobs run, in parallel; they change nothing in the repository:
 
 1. **Check release:** the version from the branch name is SemVer, the tag is free, `main` is contained in the branch, `changelog/en/X.Y.Z.md` and `changelog/de/X.Y.Z.md` have content.
-2. **Test / …:** the CI: ECS, Psalm and PHPUnit for PHP 8.2 to 8.5.
+2. **Test / …:** the CI: ECS, Psalm and PHPUnit for PHP 8.3 to 8.5.
 
 ### Step 8: Watch the run
 
