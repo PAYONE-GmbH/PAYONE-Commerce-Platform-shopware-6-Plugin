@@ -25,10 +25,13 @@ final class PayPalV2ExtraConfigDenormalizer implements PcpExtraConfigDenormalize
             ));
         }
 
+        /** @var mixed $merchantId */
+        $merchantId = $data['payPalMerchantId'] ?? null;
+
         return new PayPalV2ExtraConfig(
             addressSelectionAtPayPal: (bool) ($data['addressSelectionAtPayPal'] ?? false),
             javaScriptSdkFlow: (bool) ($data['javaScriptSdkFlow'] ?? false),
-            payPalMerchantId: \is_string($data['payPalMerchantId'] ?? null) ? trim($data['payPalMerchantId']) : '',
+            payPalMerchantId: \is_string($merchantId) ? trim($merchantId) : '',
             payLaterEnabled: (bool) ($data['payLaterEnabled'] ?? false),
         );
     }

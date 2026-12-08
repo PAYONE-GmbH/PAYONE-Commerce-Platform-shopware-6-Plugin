@@ -75,7 +75,7 @@ final class PayPalApprovalController extends StorefrontController
         $record = $this->record($token, $context);
         $return = $this->returnLink($token);
 
-        if ('pending' !== $record['state'] || empty($record['snapshot']['payPalOrderId'])) {
+        if (null === $this->payPalOrderId($record)) {
             // Nothing (more) to approve: Shopware's finalize decides with PAYONE's current state.
             return new RedirectResponse($return);
         }
@@ -92,7 +92,7 @@ final class PayPalApprovalController extends StorefrontController
         }
         $options = [
             'sdkUrl'      => $sdkUrl,
-            'orderId'     => $record['snapshot']['payPalOrderId'],
+            'orderId'     => $this->payPalOrderId($record),
             'completeUrl' => $this->generateUrl('frontend.pcp.paypal.complete', [ 'token' => $token ]),
             'returnUrl'   => $return,
         ];
@@ -126,13 +126,13 @@ final class PayPalApprovalController extends StorefrontController
         $record  = $this->record($token, $context);
         $headers = [ 'Cache-Control' => 'no-store, private' ];
 
-        if ('pending' !== $record['state'] || empty($record['snapshot']['payPalOrderId'])) {
+        if (null === $this->payPalOrderId($record)) {
             return $this->json([ 'redirect' => $this->returnLink($token) ], 200, $headers);
         }
 
         return $this->json(
             [
-                'orderId'     => $record['snapshot']['payPalOrderId'],
+                'orderId'     => $this->payPalOrderId($record),
                 'completeUrl' => $this->generateUrl('frontend.pcp.paypal.complete', [ 'token' => $token ]),
                 'approveUrl'  => $this->generateUrl('frontend.pcp.paypal.approve', [ 'token' => $token ]),
             ],
@@ -248,6 +248,18 @@ final class PayPalApprovalController extends StorefrontController
         }
 
         return $record;
+    }
+
+    /**
+     * The PayPal order still waiting for the customer's approval, if any.
+     *
+     * @param TransactionRecord $record
+     */
+    private function payPalOrderId(array $record): string|null
+    {
+        $orderId = $record['snapshot']['payPalOrderId'] ?? null;
+
+        return 'pending' === $record['state'] && null !== $orderId && '' !== $orderId ? $orderId : null;
     }
 
     private function returnLink(string $token): string
