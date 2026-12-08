@@ -7,7 +7,7 @@ Shopware 6.7 plugin for the PAYONE Commerce Platform: checkout with credit card,
 |             |                                                                                                                  |
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
 | Package     | `payone-gmbh/pcp-shopware-6`, plugin `PayoneCommercePlatform`, version 7.0.0                                     |
-| Requires    | PHP ≥ 8.2, Shopware 6.7, `payone-gmbh/pcp-serversdk-php` ^1.14, `netinventors/shopware6-plugin-installer` ^7.1.1 |
+| Requires    | PHP ≥ 8.3, Shopware 6.7, `payone-gmbh/pcp-serversdk-php` ^1.14, `netinventors/shopware6-plugin-installer` ^7.1.1 |
 | Browser SDK | `pcp-client-javascript-sdk` 1.4.0 (bundled in the committed storefront build)                                    |
 | Runs        | inside a Shopware shop; needs the scheduled task runner and message queue workers                                |
 | License     | [MIT](LICENSE)                                                                                                   |
