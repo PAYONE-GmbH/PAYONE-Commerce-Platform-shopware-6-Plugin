@@ -69,7 +69,22 @@ final class StorefrontTemplateTest extends TestCase
         self::assertMatchesRegularExpression('/<apple-pay-button[^>]*data-pcp-apple-pay-button[^>]*locale="de-DE"[^>]*hidden/s', $html);
 
         self::assertSame('', trim($render($apple + [ 'unavailable' => true ])));
-        self::assertSame('', trim($render([ 'submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate() ])));
+    }
+
+    public function testGooglePayButtonIsOnlyRenderedForAnAvailableGooglePay(): void
+    {
+        $twig   = self::twig();
+        $render = static fn (array $pcp): string => $twig->render(
+            'storefront/component/payment/pcp-submit.html.twig',
+            [ 'page' => [ 'extensions' => [ 'pcp' => new ArrayStruct($pcp) ] ] ],
+        );
+        $google = [ 'submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate() ];
+
+        $html = $render($google);
+        self::assertMatchesRegularExpression('/<div[^>]*data-pcp-google-pay-button[^>]*hidden/s', $html);
+        self::assertStringNotContainsString('<script', $html);
+
+        self::assertSame('', trim($render($google + [ 'unavailable' => true ])));
     }
 
     public function testPayPalButtonReplacesTheSubmitButtonOnlyInTheSdkFlow(): void
