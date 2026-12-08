@@ -24,7 +24,7 @@
   "minimum-stability": "RC",
   "prefer-stable": true,
   "require": {
-    "php": ">=8.2",
+    "php": ">=8.3",
     "netinventors/shopware6-plugin-installer": "^7.1.1",
     "payone-gmbh/pcp-serversdk-php": "^1.14.0",
     "shopware/administration": ">=6.7.0.0 <6.8.0.0",
