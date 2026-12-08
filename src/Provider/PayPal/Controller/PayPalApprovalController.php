@@ -177,9 +177,9 @@ final class PayPalApprovalController extends StorefrontController
                     if ('pending' !== $locked['state'] || null === $locked['commerce_case_id'] || null === $locked['checkout_id']) {
                         return;
                     }
-                    $gateway  = $this->payments->gateway($locked, $context->getContext());
-                    $log      = $this->payments->logContext($locked);
-                    $method   = new PayPalCompletionDto(javaScriptSdkFlow: true);
+                    $gateway = $this->payments->gateway($locked, $context->getContext());
+                    $log     = $this->payments->logContext($locked);
+                    $method  = new PayPalCompletionDto(javaScriptSdkFlow: true);
 
                     if ('execution' === $locked['payment_flow'] && null !== $locked['payment_execution_id']) {
                         $this->audit->call(
