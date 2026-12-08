@@ -9,7 +9,7 @@ Stand: 7. Oktober 2026. Grundlage sind das hochgeladene Plugin und die PCP-Notiz
 | Kreditkarte | PAYONE Hosted Tokenizer; Verarbeitung ausschließlich mit Processing-Token. |
 | Apple Pay | Normaler Checkout, Merchant Validation über den Server; Token, Netzwerk und gewählter Integrationstyp werden an PCP übergeben. |
 | Google Pay | Normaler Checkout; Wallet-Token wird für PCP Base64-kodiert. |
-| PayPal V2 | Redirect-Checkout. |
+| PayPal V2 | Redirect-Checkout, optional PayPal JavaScript SDK (Button ersetzt den Bestell-Button, Bestätigung per complete-order). |
 | Wero | Redirect-Checkout als Direktverkauf, nur für die im Zahlungsprofil erlaubten Rechnungsländer (Standard DE, BE) und EUR. PAYONE unterstützt für Wero noch keine Vorautorisierung; der Capture-Trigger ist deshalb gespeichert, aber ohne Wirkung. |
 | SEPA-Lastschrift | IBAN-Format und Prüfziffer, Gläubiger-ID und Mandatszustimmung werden vor dem API-Aufruf geprüft. |
 | PAYONE gesicherter Rechnungskauf, 3390 | BNPL mit Fingerprinting, Geburtsdatum und Zustimmung. |

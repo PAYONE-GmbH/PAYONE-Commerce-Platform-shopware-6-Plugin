@@ -111,21 +111,23 @@ final readonly class PaymentOrchestrator
                 }
                 $this->store->assertCanStart($record);
                 $handler->assertAvailableFor($order, $profile);
+                $returnToken = $this->store->issueReturnToken(
+                    $record['order_transaction_id'],
+                    $returnUrl,
+                    $this->settings->returnWindow($record['sales_channel_id']),
+                );
                 $method = $handler->buildPaymentMethod(new PaymentMethodContext(
                     $profile,
                     $input,
                     $request,
                     $this->router->generate(
                         'frontend.pcp.return',
-                        ['token' => $this->store->issueReturnToken(
-                            $record['order_transaction_id'],
-                            $returnUrl,
-                            $this->settings->returnWindow($record['sales_channel_id']),
-                        )],
+                        ['token' => $returnToken],
                         UrlGeneratorInterface::ABSOLUTE_URL,
                     ),
                     // Mandate reference: <transaction id>[-<attempt>], unique per attempt like the merchant reference.
                     substr($record['merchant_reference'], 3),
+                    Environment::tryFrom($record['environment']),
                 ));
                 $create = $this->orders->build(
                     $transaction,
@@ -183,6 +185,19 @@ final readonly class PaymentOrchestrator
                         $checkout,
                         $context,
                     );
+                    $payPalOrderId = $checkout->paymentResult?->payPalTransactionId;
+
+                    if ($handler->approvesInStorefront($method) && null !== $payPalOrderId && '' !== $payPalOrderId) {
+                        // The customer approves on the shop's own page; kept as redirect so a repeated pay() returns there.
+                        $approval = $this->router->generate(
+                            'frontend.pcp.paypal.approve',
+                            ['token' => $returnToken],
+                            UrlGeneratorInterface::ABSOLUTE_URL,
+                        );
+                        $this->store->update($record['order_transaction_id'], [ 'redirect_url' => $approval ]);
+
+                        return $approval;
+                    }
 
                     return $checkout->paymentResult?->merchantAction?->redirectUrl;
                 } catch (\Throwable $error) {

@@ -13,7 +13,14 @@
         "bnplPrivacy": "Datenschutzhinweise",
         "paymentPending": "Deine Zahlung wird noch geprüft. Bitte löse keine weitere Zahlung aus. Der Status wird automatisch aktualisiert.",
         "paymentConfirmed": "Deine Zahlung wurde bestätigt.",
-        "paymentFailed": "Deine Zahlung wurde nicht bestätigt. Bitte prüfe den Status in deinem Kundenkonto."
+        "paymentFailed": "Deine Zahlung wurde nicht bestätigt. Bitte prüfe den Status in deinem Kundenkonto.",
+        "paypalTitle": "Mit PayPal bezahlen",
+        "paypalIntro": "Deine Bestellung wurde angelegt. Bitte schließe die Zahlung jetzt mit PayPal ab.",
+        "paypalProcessing": "Deine PayPal-Zahlung wird bestätigt …",
+        "paypalCancelled": "Du hast die PayPal-Zahlung abgebrochen. Du kannst es erneut versuchen.",
+        "paypalError": "Die PayPal-Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+        "paypalRetry": "Erneut versuchen",
+        "paypalLeave": "Ohne PayPal-Zahlung fortfahren"
     },
     "error": {
         "CHECKOUT__VALIDATE_PREPARED_PAYMENT_ERROR": "Deine Zahlungsdaten konnten nicht validiert werden. Bitte kontrolliere deine Eingaben und versuche es erneut.",

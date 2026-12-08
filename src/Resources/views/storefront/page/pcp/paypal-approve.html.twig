@@ -1,0 +1,32 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{% block base_content %}
+    <div class="container pcp-paypal-approve py-5">
+        <h1 class="h3">{{ 'payone-commerce-platform.paypalTitle'|trans|sw_sanitize }}</h1>
+        <p>{{ 'payone-commerce-platform.paypalIntro'|trans|sw_sanitize }}</p>
+
+        {# All values come from the server; the script reads them from this attribute, so no inline script is needed. #}
+        <div
+            data-pcp-paypal
+            data-pcp-paypal-options="{{ pcpPayPal.serialized }}"
+            data-pcp-paypal-processing="{{ 'payone-commerce-platform.paypalProcessing'|trans|striptags }}"
+            data-pcp-paypal-cancelled="{{ 'payone-commerce-platform.paypalCancelled'|trans|striptags }}"
+            data-pcp-paypal-error="{{ 'payone-commerce-platform.paypalError'|trans|striptags }}"
+        >
+            <div class="alert alert-info" role="status" aria-live="polite" data-pcp-paypal-message hidden></div>
+            <div id="pcp-paypal-buttons" data-pcp-paypal-buttons style="max-width: 480px;"></div>
+            <noscript>
+                <div class="alert alert-warning">{{ 'payone-commerce-platform.javascriptRequired'|trans|sw_sanitize }}</div>
+            </noscript>
+            <button type="button" class="btn btn-secondary mt-3" data-pcp-paypal-retry hidden>
+                {{ 'payone-commerce-platform.paypalRetry'|trans|sw_sanitize }}
+            </button>
+        </div>
+
+        <p class="mt-4">
+            <a href="{{ pcpPayPal.returnUrl }}" rel="nofollow">{{ 'payone-commerce-platform.paypalLeave'|trans|sw_sanitize }}</a>
+        </p>
+    </div>
+
+    <script src="{{ asset('bundles/payonecommerceplatform/storefront/pcp-paypal-button.js', 'asset') }}" defer></script>
+{% endblock %}
