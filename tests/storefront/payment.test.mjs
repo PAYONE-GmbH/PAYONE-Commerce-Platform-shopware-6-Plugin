@@ -188,6 +188,13 @@ function googlePay(window, { ready = true, token = '{"protocolVersion":"ECv2"}' 
     window.google = { payments: { api: { PaymentsClient: class {
         constructor(options) { google.environment = options.environment; }
         async isReadyToPay() { return { result: ready }; }
+        createButton(options) {
+            google.buttonOptions = options;
+            const button = window.document.createElement('button');
+            button.type = 'button';
+            button.onclick = options.onClick;
+            return button;
+        }
         loadPaymentData(request) {
             google.requests.push(request);
             return new Promise((resolve) => { google.approve = () => resolve({ paymentMethodData: { tokenizationData: { token } } }); });
@@ -225,6 +232,39 @@ test('Google Pay sends the Google merchant ID once it is configured', async (t) 
     });
     f.submit();
     assert.deepEqual(google.requests[0].merchantInfo, { merchantId: 'BCR2DN4T000000', merchantName: 'Test shop' });
+});
+
+test('Google Pay replaces the submit button with Google\'s button in the configured style', async (t) => {
+    let google;
+    const f = await fixture(t, 'pcp_google_pay', {
+        extra: { buttonColor: 'black', buttonType: 'buy' },
+        setup: (window, document) => {
+            document.documentElement.lang = 'de-DE';
+            document.querySelector('form').insertAdjacentHTML('afterend', '<div data-pcp-google-pay-button hidden></div>');
+            google = googlePay(window);
+        }
+    });
+    const container = f.document.querySelector('[data-pcp-google-pay-button]');
+    assert.equal(f.instance.button.hidden, true);
+    assert.equal(container.hidden, false);
+    assert.equal(google.buttonOptions.buttonColor, 'black');
+    assert.equal(google.buttonOptions.buttonType, 'buy');
+    assert.equal(google.buttonOptions.buttonLocale, 'de');
+    container.querySelector('button').click();
+    assert.equal(google.requests.length, 1);
+    assert.equal(f.instance.busy, true);
+    google.approve();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.submissions, 1);
+});
+
+test('Google\'s button stays hidden when Google declines the device', async (t) => {
+    const f = await fixture(t, 'pcp_google_pay', { setup: (window, document) => {
+        document.querySelector('form').insertAdjacentHTML('afterend', '<div data-pcp-google-pay-button hidden></div>');
+        googlePay(window, { ready: false });
+    } });
+    assert.equal(f.document.querySelector('[data-pcp-google-pay-button]').hidden, true);
+    assert.equal(f.instance.button.hidden, false);
 });
 
 test('Google Pay stays unavailable when Google declines the device', async (t) => {
