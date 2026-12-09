@@ -18,7 +18,7 @@ Auf die DBAL-Tabellen wird nur über [TransactionStore](../../src/Integration/Pe
 ### `payone_commerce_platform_transaction`
 
 - Primärschlüssel `order_transaction_id`; Fremdschlüssel auf `order_transaction` mit `ON DELETE CASCADE`.
-- Identität: Bestellung, Verkaufskanal, Zahlungsart, `merchant_id`, `environment`, `merchant_reference` (`sw-<Transaktions-ID>`, bei Wiederholungen mit `-2`, `-3` …).
+- Identität: Bestellung, Verkaufskanal, Zahlungsart, `merchant_id`, `environment`, `merchant_reference` (`sw-<Transaktions-ID>` oder optional `<Präfix><Bestellnummer>`, bei Wiederholungen mit `-2`, `-3` …).
 - PAYONE-IDs: `commerce_case_id`, `checkout_id`, `payment_execution_id`, `payment_id`.
 - `amount` (kleinste Währungseinheit), `currency`, `state` (`new`, `creating`, `pending`, `authorized`, `paid`, … ), `payment_flow` (`order` oder `execution`), `snapshot` (JSON des letzten PAYONE-Checkout-Stands).
 - Rückkehr: `return_token`, `return_pending_until` (Ende des Rückkehrfensters).

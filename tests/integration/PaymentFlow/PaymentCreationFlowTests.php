@@ -127,6 +127,81 @@ trait PaymentCreationFlowTests
         self::assertSame('pending', $record['state']);
     }
 
+    public function testOrderNumberWithPrefixIsSentAsMerchantReference(): void
+    {
+        $this->configValues['orderNumberAsMerchantReference'] = true;
+        $this->configValues['merchantReferencePrefix']        = 'SHOP1-';
+        $references = [];
+        $payments   = [];
+        $this->cases->expects(self::exactly(2))->method('create')->willReturnCallback(
+            function ($request) use (&$references, &$payments): CommerceCaseResultDto {
+                $references[] = $request->merchantReference;
+                $payments[]   = $request->checkout?->orderReference?->merchantReference;
+
+                return 1 === count($references)
+                    ? new CommerceCaseResultDto('case-test', $request->merchantReference, null, [ $this->checkout('REJECTED', redirect: false) ], null)
+                    : new CommerceCaseResultDto('case-retry', $request->merchantReference, null, [ $this->checkout() ], null);
+            },
+        );
+        $this->checkouts->method('get')->willReturn($this->checkout('REJECTED', redirect: false));
+        $this->pay();
+        self::assertSame('failed', $this->store->get(self::TX)['state']);
+        $this->pay();
+
+        // A retry gets its own reference, both for the commerce case and the payment (max. 20 characters).
+        self::assertSame([ 'SHOP1-TEST-1001', 'SHOP1-TEST-1001-2' ], $references);
+        self::assertSame([ 'SHOP1-TEST-1001', 'SHOP1-TEST-1001-2' ], $payments);
+        self::assertSame('SHOP1-TEST-1001-2', $this->store->get(self::TX)['merchant_reference']);
+    }
+
+    public function testSalesChannelPrefixFollowsTheGeneralPrefix(): void
+    {
+        $this->configValues['orderNumberAsMerchantReference']      = true;
+        $this->configValues['merchantReferencePrefix']             = 'S1-';
+        $this->configValues['merchantReferenceSalesChannelPrefix'] = 'DE-';
+        $this->cases->expects(self::once())->method('create')->willReturnCallback(
+            function ($request): CommerceCaseResultDto {
+                self::assertSame('S1-DE-TEST-1001', $request->merchantReference);
+                self::assertSame('S1-DE-TEST-1001', $request->checkout?->orderReference?->merchantReference);
+
+                return new CommerceCaseResultDto('case-test', $request->merchantReference, null, [ $this->checkout() ], null);
+            },
+        );
+        $this->pay();
+    }
+
+    public function testOrderNumberReferenceTakenByAnotherTransactionGetsTheNextSuffix(): void
+    {
+        $this->configValues['orderNumberAsMerchantReference'] = true;
+        $this->configValues['merchantReferencePrefix']        = 'SHOP1-';
+        // Another order (e.g. of another sales channel with its own number range) already uses the reference.
+        $other      = Uuid::randomHex();
+        $otherOrder = Uuid::randomHex();
+        $this->db->insert('`order`', [ 'id' => Uuid::fromHexToBytes($otherOrder), 'version_id' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION) ]);
+        $this->db->insert('order_transaction', [ 'id' => Uuid::fromHexToBytes($other), 'version_id' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION), 'state_id' => $this->stateIds['open'] ]);
+        $this->store->ensure(
+            $other,
+            [
+                'order_id'          => $otherOrder,
+                'sales_channel_id'  => self::CHANNEL,
+                'payment_method_id' => self::METHOD,
+                'merchant_id'       => 'merchant-test',
+                'environment'       => 'test',
+                'technical_name'    => 'pcp_paypal_v2',
+                'amount'            => 100,
+                'currency'          => 'EUR',
+            ],
+            'SHOP1-TEST-1001',
+        );
+        $this->cases->method('create')->willReturnCallback(
+            fn ($request): CommerceCaseResultDto => new CommerceCaseResultDto('case-test', $request->merchantReference, null, [ $this->checkout() ], null),
+        );
+        $this->pay();
+
+        self::assertSame('SHOP1-TEST-1001', $this->store->get($other)['merchant_reference']);
+        self::assertSame('SHOP1-TEST-1001-2', $this->store->get(self::TX)['merchant_reference']);
+    }
+
     public function testRetryAfterTheSwitchToLiveStartsTheNewAttemptInLive(): void
     {
         $this->cases->expects(self::exactly(2))->method('create')->willReturnOnConsecutiveCalls(
