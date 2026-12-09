@@ -28,10 +28,12 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                         'payone.payment_profile.detail.base',
                         'payone.payment_profile.detail.statusMapping',
                         'payone.payment_profile.detail.log',
+                        'payone.payment_profile.detail.webhook',
                         'payone.payment_profile.create',
                         'payone.payment_profile.create.base',
                         'payone.payment_profile.create.statusMapping',
                         'payone.payment_profile.create.log',
+                        'payone.payment_profile.create.webhook',
                     ],
                 },
                 {

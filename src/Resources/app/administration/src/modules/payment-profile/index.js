@@ -59,6 +59,14 @@ Shopware.Module.register('payone-payment_profile', {
                         privilege: 'pcp_log.viewer',
                     },
                 },
+                webhook: {
+                    component: 'payone-payment-profile-detail-webhook',
+                    path: 'webhook',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                        privilege: 'pcp_log.viewer',
+                    },
+                },
             },
         },
         create: {
@@ -88,6 +96,14 @@ Shopware.Module.register('payone-payment_profile', {
                 log: {
                     component: 'payone-payment-profile-detail-log',
                     path: 'log',
+                    meta: {
+                        parentPath: 'payone.payment_profile.list',
+                        privilege: 'pcp_log.viewer',
+                    },
+                },
+                webhook: {
+                    component: 'payone-payment-profile-detail-webhook',
+                    path: 'webhook',
                     meta: {
                         parentPath: 'payone.payment_profile.list',
                         privilege: 'pcp_log.viewer',

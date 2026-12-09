@@ -287,7 +287,8 @@
                 "tab": {
                     "base": "Allgemein",
                     "statusMapping": "Statusmapping",
-                    "log": "Log"
+                    "log": "Log",
+                    "webhook": "Webhooks"
                 },
                 "base": {
                     "identityCardTitle": "Allgemein",

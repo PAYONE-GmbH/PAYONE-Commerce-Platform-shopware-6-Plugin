@@ -2,12 +2,7 @@
     <sw-page class="payone-commerce-platform-webhook-list has--payone-commerce-platform--sidebar-menu">
         {% block payone_commerce_platform_webhook_list_smart_bar_header %}
             <template #smart-bar-header>
-                <h2>
-                    {{ $t('payone-commerce-platform.webhook.list.title') }}
-                    <span v-if="!isLoading" class="sw-page__smart-bar-amount">
-                        ({{ total }})
-                    </span>
-                </h2>
+                <h2>{{ $t('payone-commerce-platform.webhook.list.title') }}</h2>
             </template>
         {% endblock %}
 
@@ -19,88 +14,11 @@
                     {% block payone_commerce_platform_webhook_list_url_card %}
                         <mt-card :title="$t('payone-commerce-platform.webhook.url.cardTitle')">
                             <payone-commerce-platform-webhook-url :show-overview-link="false"></payone-commerce-platform-webhook-url>
-
-                            <mt-banner
-                                v-if="lastRejection"
-                                variant="attention"
-                                :title="$t('payone-commerce-platform.webhook.list.rejectionTitle')"
-                            >
-                                {{ $t('payone-commerce-platform.webhook.list.rejectionText', { date: formatDate(lastRejection) }) }}
-                                <router-link :to="{ name: 'payone.commerce_platform_log.list' }">
-                                    {{ $t('payone-commerce-platform.webhook.list.rejectionLink') }}
-                                </router-link>
-                            </mt-banner>
                         </mt-card>
                     {% endblock %}
 
                     {% block payone_commerce_platform_webhook_list_events_card %}
-                        <mt-card
-                            :title="$t('payone-commerce-platform.webhook.list.eventsTitle')"
-                            :subtitle="$t('payone-commerce-platform.webhook.list.eventsSubtitle', { days: retentionDays })"
-                            :is-loading="isLoading"
-                        >
-                            <template #toolbar>
-                                <div class="payone-commerce-platform-webhook-list__toolbar">
-                                    <mt-select
-                                        :model-value="environment"
-                                        :label="$t('payone-commerce-platform.webhook.list.column.environment')"
-                                        :options="environmentOptions"
-                                        :hide-clearable-button="true"
-                                        @update:model-value="onEnvironmentChange"
-                                    ></mt-select>
-
-                                    <mt-button variant="secondary" size="small" @click="onRefresh">
-                                        {{ $t('payone-commerce-platform.webhook.list.refresh') }}
-                                    </mt-button>
-                                </div>
-                            </template>
-
-                            <template #grid>
-                                <sw-data-grid
-                                    v-if="total"
-                                    :dataSource="items"
-                                    :columns="columns"
-                                    :showSelection="false"
-                                    :showActions="false"
-                                    :allowInlineEdit="false"
-                                    :isLoading="isLoading"
-                                    :plainAppearance="true"
-                                    identifier="payone-commerce-platform-webhook-list"
-                                >
-                                    <template #column-receivedAt="{ item }">
-                                        {{ formatDate(item.receivedAt) }}
-                                    </template>
-
-                                    <template #column-environment="{ item }">
-                                        <sw-label :variant="getEnvironmentVariant(item.environment)" appearance="pill">
-                                            {{ getEnvironmentLabel(item.environment) }}
-                                        </sw-label>
-                                    </template>
-
-                                    <template #column-eventId="{ item }">
-                                        <code>{{ item.eventId }}</code>
-                                    </template>
-
-                                    <template #pagination>
-                                        <sw-pagination
-                                            :page="page"
-                                            :limit="limit"
-                                            :total="total"
-                                            :total-visible="10"
-                                            @page-change="onPageChange"
-                                        ></sw-pagination>
-                                    </template>
-                                </sw-data-grid>
-
-                                <sw-empty-state
-                                    v-else-if="!isLoading"
-                                    :title="$t('payone-commerce-platform.webhook.list.emptyTitle')"
-                                    :subline="$t('payone-commerce-platform.webhook.list.emptySubline')"
-                                    :absolute="false"
-                                    icon="regular-share"
-                                ></sw-empty-state>
-                            </template>
-                        </mt-card>
+                        <payone-commerce-platform-webhook-events></payone-commerce-platform-webhook-events>
                     {% endblock %}
                 </div>
             </template>

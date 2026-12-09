@@ -68,6 +68,15 @@
                             >
                                 {{ $t('payone-commerce-platform.payment-profile.detail.tab.log') }}
                             </sw-tabs-item>
+
+                            <sw-tabs-item
+                                v-if="acl.can('pcp_log.viewer')"
+                                :route="{ name: isCreateMode ? 'payone.payment_profile.create.base' : 'payone.payment_profile.detail.webhook', params: $route.params }"
+                                :title="$t('payone-commerce-platform.payment-profile.detail.tab.webhook')"
+                                :disabled="isCreateMode"
+                            >
+                                {{ $t('payone-commerce-platform.payment-profile.detail.tab.webhook') }}
+                            </sw-tabs-item>
                         </sw-tabs>
                     {% endblock %}
 

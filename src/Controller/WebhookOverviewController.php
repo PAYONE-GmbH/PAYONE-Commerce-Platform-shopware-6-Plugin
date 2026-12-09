@@ -6,8 +6,11 @@ namespace PayoneCommercePlatform\Shopware6\Controller;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 use PayoneCommercePlatform\Shopware6\Integration\Webhook\WebhookProcessor;
 use PayoneCommercePlatform\Shopware6\ScheduledTask\CleanLogTaskHandler;
+use PayoneCommercePlatform\Shopware6\Service\PluginConfigFactory;
+use Shopware\Core\Framework\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +28,7 @@ final class WebhookOverviewController extends AbstractController
 
     public function __construct(
         private readonly Connection $connection,
+        private readonly PluginConfigFactory $config,
     ) {
     }
 
@@ -41,19 +45,36 @@ final class WebhookOverviewController extends AbstractController
         $environment  = $request->query->getString('environment');
         $environments = in_array($environment, self::ENVIRONMENTS, true) ? [ $environment ] : self::ENVIRONMENTS;
 
+        $where     = 'environment IN (:environments)';
+        $params    = [ 'environments' => $environments ];
+        $types     = [ 'environments' => ArrayParameterType::STRING ];
+        $profileId = $request->query->getString('profileId');
+
+        // The tab of a payment profile shows the events of the profile's merchant.
+        if ('' !== $profileId) {
+            $merchantId = Uuid::isValid($profileId) ? $this->profileMerchantId($profileId) : null;
+
+            if (null === $merchantId) {
+                return new JsonResponse([ 'errors' => [ [ 'detail' => 'Unknown payment profile.' ] ] ], 404);
+            }
+            $params['merchant'] = $merchantId;
+            $where              = $where . ' AND merchant_id = :merchant';
+        }
+
         $total = (int) $this->connection->fetchOne(
-            'SELECT COUNT(*) FROM payone_commerce_platform_webhook WHERE environment IN (:environments)',
-            [ 'environments' => $environments ],
-            [ 'environments' => ArrayParameterType::STRING ],
+            'SELECT COUNT(*) FROM payone_commerce_platform_webhook WHERE ' . $where,
+            $params,
+            $types,
         );
         $rows = $this->connection->fetchAllAssociative(
             sprintf(
-                'SELECT event_id, type, merchant_id, environment, created_at FROM payone_commerce_platform_webhook WHERE environment IN (:environments) ORDER BY created_at DESC, event_id ASC LIMIT %d OFFSET %d',
+                'SELECT event_id, type, merchant_id, environment, created_at FROM payone_commerce_platform_webhook WHERE %s ORDER BY created_at DESC, event_id ASC LIMIT %d OFFSET %d',
+                $where,
                 $limit,
                 ($page - 1) * $limit,
             ),
-            [ 'environments' => $environments ],
-            [ 'environments' => ArrayParameterType::STRING ],
+            $params,
+            $types,
         );
         /** @var mixed $lastRejection */
         $lastRejection = $this->connection->fetchOne(
@@ -79,6 +100,27 @@ final class WebhookOverviewController extends AbstractController
                 $rows,
             ),
         ]);
+    }
+
+    /** The merchant ID a profile uses: its own, or the one of the plugin configuration it inherits. */
+    private function profileMerchantId(string $profileId): string|null
+    {
+        $profile = $this->connection->fetchAssociative(
+            'SELECT merchant_id, sales_channel_id FROM payone_commerce_platform_payment_profile WHERE id = :id',
+            [ 'id' => Uuid::fromHexToBytes($profileId) ],
+        );
+
+        if (false === $profile) {
+            return null;
+        }
+        $merchantId = ArrayData::string($profile, 'merchant_id');
+        $channel    = ArrayData::nullableString($profile, 'sales_channel_id');
+
+        if ('inherit' !== $merchantId) {
+            return $merchantId;
+        }
+
+        return $this->config->create(null === $channel ? null : Uuid::fromBytesToHex($channel))->getMerchantId();
     }
 
     /** The tables store UTC without a zone; the administration needs one to show local time. */

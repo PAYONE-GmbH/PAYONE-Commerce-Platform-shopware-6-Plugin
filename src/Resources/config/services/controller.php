@@ -48,5 +48,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WebhookOverviewController::class)
         ->public()
         ->call('setContainer', [ service('service_container') ])
-        ->args([ service(Connection::class) ]);
+        ->args([
+            service(Connection::class),
+            service(PluginConfigFactory::class),
+        ]);
 };

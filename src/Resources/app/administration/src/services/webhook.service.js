@@ -9,8 +9,12 @@ class WebhookService extends ApiService {
         super(httpClient, loginService, apiEndpoint);
     }
 
-    getOverview({ page = 1, limit = 25, environment = null } = {}) {
+    getOverview({ page = 1, limit = 25, environment = null, profileId = null } = {}) {
         const params = { page, limit };
+
+        if (profileId) {
+            params.profileId = profileId;
+        }
 
         if (environment) {
             params.environment = environment;
