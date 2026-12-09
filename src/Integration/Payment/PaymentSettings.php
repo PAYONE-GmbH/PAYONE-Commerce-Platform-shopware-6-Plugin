@@ -76,6 +76,26 @@ final readonly class PaymentSettings
         return is_numeric($minutes) ? (int) $minutes * 60 : 1800;
     }
 
+    /**
+     * Prefix for merchant references from the order number, or null if the order number is not used
+     * (default: sw-<transaction id>). See {@see MerchantReference}.
+     */
+    public function merchantReferencePrefix(string $channelId): string|null
+    {
+        if (true !== $this->value('orderNumberAsMerchantReference', $channelId)) {
+            return null;
+        }
+        // General prefix, then the additional prefix of the sales channel, e.g. "SHOP1-" . "DE-" . "10001".
+        $prefix = '';
+
+        foreach ([ 'merchantReferencePrefix', 'merchantReferenceSalesChannelPrefix' ] as $key) {
+            $value   = $this->value($key, $channelId);
+            $prefix .= is_string($value) ? trim($value) : '';
+        }
+
+        return $prefix;
+    }
+
     public function value(string $key, string $channelId): mixed
     {
         return $this->systemConfig->get(PluginConfigFactory::CONFIG_DOMAIN . '.' . $key, $channelId);

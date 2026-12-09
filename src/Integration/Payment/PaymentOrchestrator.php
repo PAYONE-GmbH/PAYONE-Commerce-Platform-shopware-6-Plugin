@@ -70,6 +70,11 @@ final readonly class PaymentOrchestrator
         if (in_array(Environment::Live->value, [ $environment, $configured ], true) && !str_starts_with($returnUrl, 'https://')) {
             throw new \InvalidArgumentException('Live payment return URL requires HTTPS.');
         }
+        $referenceBase = MerchantReference::base(
+            $id,
+            $this->settings->merchantReferencePrefix($order->getSalesChannelId()),
+            $order->getOrderNumber(),
+        );
         $this->store->ensure(
             $id,
             [
@@ -82,12 +87,13 @@ final readonly class PaymentOrchestrator
                 'amount'            => MinorUnits::fromFloat($transaction->getAmount()->getTotalPrice()),
                 'currency'          => $order->getCurrency()?->getIsoCode() ?? throw new \RuntimeException('Missing currency.'),
             ],
+            $referenceBase,
         );
 
         return $this->store->locked(
             $id,
             /** @param TransactionRecord $record */
-            function (array $record) use ($transaction, $order, $profile, $input, $request, $returnUrl, $context, $handler, $configured): string|null {
+            function (array $record) use ($transaction, $order, $profile, $input, $request, $returnUrl, $context, $handler, $configured, $referenceBase): string|null {
                 $gateway = $this->gateways->forTransaction($record, $context);
 
                 // pay() for a failed attempt means Shopware reopened the transaction for a retry.
@@ -99,7 +105,7 @@ final readonly class PaymentOrchestrator
 
                     if (in_array($record['state'], [ 'failed', 'rejected', 'cancelled' ], true)) {
                         // Otherwise a retry after the switch to live would still run against PAYONE's test system.
-                        $record  = $this->store->restart($record['order_transaction_id'], $configured);
+                        $record  = $this->store->restart($record['order_transaction_id'], $configured, $referenceBase);
                         $gateway = $this->gateways->forTransaction($record, $context);
                     }
                 }
@@ -125,8 +131,8 @@ final readonly class PaymentOrchestrator
                         ['token' => $returnToken],
                         UrlGeneratorInterface::ABSOLUTE_URL,
                     ),
-                    // Mandate reference: <transaction id>[-<attempt>], unique per attempt like the merchant reference.
-                    substr($record['merchant_reference'], 3),
+                    // Mandate reference: unique per attempt like the merchant reference, see MerchantReference::mandate().
+                    MerchantReference::mandate($record['merchant_reference']),
                     Environment::tryFrom($record['environment']),
                 ));
                 $create = $this->orders->build(

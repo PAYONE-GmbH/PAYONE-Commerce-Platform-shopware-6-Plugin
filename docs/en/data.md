@@ -18,7 +18,7 @@ The DBAL tables are only accessed through [TransactionStore](../../src/Integrati
 ### `payone_commerce_platform_transaction`
 
 - Primary key `order_transaction_id`; foreign key to `order_transaction` with `ON DELETE CASCADE`.
-- Identity: order, sales channel, payment method, `merchant_id`, `environment`, `merchant_reference` (`sw-<transaction id>`, with `-2`, `-3` … on retries).
+- Identity: order, sales channel, payment method, `merchant_id`, `environment`, `merchant_reference` (`sw-<transaction id>` or optionally `<prefix><order number>`, with `-2`, `-3` … on retries).
 - PAYONE IDs: `commerce_case_id`, `checkout_id`, `payment_execution_id`, `payment_id`.
 - `amount` (minor units), `currency`, `state` (`new`, `creating`, `pending`, `authorized`, `paid`, … ), `payment_flow` (`order` or `execution`), `snapshot` (JSON of the last PAYONE checkout state).
 - Return: `return_token`, `return_pending_until` (end of the return window).

@@ -6,6 +6,7 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Persistence;
 
 use Doctrine\DBAL\Connection;
 use PayoneCommercePlatform\Shopware6\Integration\Payment\CheckoutSnapshot;
+use PayoneCommercePlatform\Shopware6\Integration\Payment\MerchantReference;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\ArrayData;
 use PayoneCommercePlatform\Shopware6\Integration\Serialization\JsonSerializer;
 use Shopware\Core\Defaults;
@@ -38,32 +39,20 @@ final readonly class TransactionStore
     }
 
     /**
+     * Creates the transaction row on the first call. $referenceBase is the merchant reference of the first attempt,
+     * see {@see MerchantReference::base()}. If another transaction already uses it (e.g. a second transaction of
+     * the same order), the next free -2, -3 … is taken.
+     *
      * @param OriginalPayment $data
      * @return TransactionRecord
      */
-    public function ensure(string $transactionId, array $data): array
+    public function ensure(string $transactionId, array $data, string|null $referenceBase = null): array
     {
-        $now = self::now();
-        $this->connection->executeStatement(
-            'INSERT IGNORE INTO payone_commerce_platform_transaction
-            (order_transaction_id, order_transaction_version_id, order_id, sales_channel_id, payment_method_id,
-             merchant_id, merchant_reference, environment, technical_name, amount, currency, created_at, updated_at)
-             VALUES (:transaction, :version, :order, :channel, :method, :merchant, :reference, :environment, :technical, :amount, :currency, :now, :now)',
-            [
-                'transaction' => Uuid::fromHexToBytes($transactionId),
-                'version'     => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
-                'order'       => Uuid::fromHexToBytes($data['order_id']),
-                'channel'     => Uuid::fromHexToBytes($data['sales_channel_id']),
-                'method'      => Uuid::fromHexToBytes($data['payment_method_id']),
-                'merchant'    => $data['merchant_id'],
-                'reference'   => 'sw-' . $transactionId,
-                'environment' => $data['environment'],
-                'technical'   => $data['technical_name'],
-                'amount'      => $data['amount'],
-                'currency'    => $data['currency'],
-                'now'         => $now,
-            ],
-        );
+        $base = $referenceBase ?? 'sw-' . $transactionId;
+
+        for ($try = 0; $try < 5 && null === $this->get($transactionId); ++$try) {
+            $this->insert($transactionId, $data, $this->freeReference($base, 1));
+        }
         $record = $this->get($transactionId)
             ?? throw new \RuntimeException('Payment transaction could not be persisted.');
 
@@ -83,6 +72,51 @@ final readonly class TransactionStore
         }
 
         return $record;
+    }
+
+    /** @param OriginalPayment $data */
+    private function insert(string $transactionId, array $data, string $reference): void
+    {
+        $now = self::now();
+        $this->connection->executeStatement(
+            'INSERT IGNORE INTO payone_commerce_platform_transaction
+            (order_transaction_id, order_transaction_version_id, order_id, sales_channel_id, payment_method_id,
+             merchant_id, merchant_reference, environment, technical_name, amount, currency, created_at, updated_at)
+             VALUES (:transaction, :version, :order, :channel, :method, :merchant, :reference, :environment, :technical, :amount, :currency, :now, :now)',
+            [
+                'transaction' => Uuid::fromHexToBytes($transactionId),
+                'version'     => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'order'       => Uuid::fromHexToBytes($data['order_id']),
+                'channel'     => Uuid::fromHexToBytes($data['sales_channel_id']),
+                'method'      => Uuid::fromHexToBytes($data['payment_method_id']),
+                'merchant'    => $data['merchant_id'],
+                'reference'   => $reference,
+                'environment' => $data['environment'],
+                'technical'   => $data['technical_name'],
+                'amount'      => $data['amount'],
+                'currency'    => $data['currency'],
+                'now'         => $now,
+            ],
+        );
+    }
+
+    /** First reference of $base from attempt $from on that no transaction row uses. */
+    private function freeReference(string $base, int $from): string
+    {
+        for ($attempt = max(1, $from); ; ++$attempt) {
+            $reference = MerchantReference::attempt($base, $attempt);
+
+            if (strlen(MerchantReference::mandate($reference)) > MerchantReference::MAX_MANDATE) {
+                throw new \RuntimeException('Too many PAYONE attempts for this transaction.');
+            }
+
+            if (false === $this->connection->fetchOne(
+                'SELECT 1 FROM payone_commerce_platform_transaction WHERE merchant_reference = :reference',
+                [ 'reference' => $reference ],
+            )) {
+                return $reference;
+            }
+        }
     }
 
     /** @return TransactionRecord|null */
@@ -129,11 +163,17 @@ final readonly class TransactionStore
             }
         }
 
-        if (null !== $reference && '' !== $reference
-            && (preg_match('/^[a-f0-9]{20}\z/', $reference) || preg_match('/^sw-[a-f0-9]{32}\z/', $reference))) {
-            $pattern = str_starts_with($reference, 'sw-') ? $reference : 'sw-' . $reference . '%';
-            $rows    = $this->connection->fetchAllAssociative(
-                'SELECT * FROM payone_commerce_platform_transaction WHERE merchant_reference LIKE :reference AND merchant_id = :merchant AND environment = :environment LIMIT 2',
+        if (null !== $reference && '' !== $reference) {
+            if (preg_match('/^[a-f0-9]{20}\z/', $reference) || preg_match('/^sw-[a-f0-9]{32}\z/', $reference)) {
+                $pattern = str_starts_with($reference, 'sw-') ? $reference : 'sw-' . $reference . '%';
+                $sql     = 'SELECT * FROM payone_commerce_platform_transaction WHERE merchant_reference LIKE :reference AND merchant_id = :merchant AND environment = :environment LIMIT 2';
+            } else {
+                // Order number references ({@see MerchantReference}) only match exactly.
+                $pattern = $reference;
+                $sql     = 'SELECT * FROM payone_commerce_platform_transaction WHERE merchant_reference = :reference AND merchant_id = :merchant AND environment = :environment LIMIT 2';
+            }
+            $rows = $this->connection->fetchAllAssociative(
+                $sql,
                 [
                     'reference'   => $pattern,
                     'merchant'    => $merchant,
@@ -226,23 +266,20 @@ final readonly class TransactionStore
     /**
      * Prepares a failed transaction for a new PAYONE attempt. Shopware reopens the same order transaction when
      * the customer retries with the same payment method, but every attempt needs its own commerce case, whose
-     * merchant reference must be unique: sw-<transaction id>, then sw-<transaction id>-2, … Without the "sw-"
-     * prefix it doubles as SEPA mandate reference, which is limited to 35 characters.
+     * merchant reference must be unique: <base>, then <base>-2, <base>-3 … where <base> is sw-<transaction id>
+     * or the prefixed order number ({@see MerchantReference}). The reference also yields the SEPA mandate
+     * reference, which is limited to 35 characters.
      *
      * The new attempt runs in $environment, the currently configured one, not in the environment of the old attempt.
      *
      * @return TransactionRecord
      */
-    public function restart(string $id, string $environment): array
+    public function restart(string $id, string $environment, string|null $referenceBase = null): array
     {
-        $record = $this->require($id);
-        $base   = 'sw-' . $id;
-        $suffix = substr($record['merchant_reference'], strlen($base) + 1);
-        $next   = $base . '-' . (ctype_digit($suffix) ? (int) $suffix + 1 : 2);
-
-        if (strlen($next) > 38) {
-            throw new \RuntimeException('Too many PAYONE attempts for this transaction.');
-        }
+        $record  = $this->require($id);
+        $base    = $referenceBase ?? 'sw-' . $id;
+        $current = MerchantReference::attemptOf($record['merchant_reference'], $base);
+        $next    = $this->freeReference($base, $current + 1);
         $this->connection->update(
             'payone_commerce_platform_transaction',
             [
