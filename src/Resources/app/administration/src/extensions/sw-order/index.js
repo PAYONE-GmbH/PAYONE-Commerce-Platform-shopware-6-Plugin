@@ -4,6 +4,10 @@ import './style.scss';
 
 const { Criteria } = Shopware.Data;
 
+const API_LOG_TYPES = ['api_request', 'aftersales'];
+const STATUS_LOG_TYPES = ['webhook', 'status_sync'];
+const LOG_LIMIT = 50;
+
 Shopware.Component.override('sw-order-detail', {
     template,
 
@@ -53,11 +57,11 @@ Shopware.Component.register('pcp-order-tab', {
         },
 
         apiLogs() {
-            return this.logs.filter((log) => ['api_request', 'aftersales'].includes(log.type));
+            return this.logs.filter((log) => API_LOG_TYPES.includes(log.type));
         },
 
         statusLogs() {
-            return this.logs.filter((log) => ['webhook', 'status_sync'].includes(log.type));
+            return this.logs.filter((log) => STATUS_LOG_TYPES.includes(log.type));
         },
 
         hasOperations() {
@@ -304,12 +308,18 @@ Shopware.Component.register('pcp-order-tab', {
             }
         },
 
-        loadLogs(orderId) {
-            const criteria = new Criteria(1, 50);
-            criteria.addFilter(Criteria.equals('orderId', orderId));
-            criteria.addSorting(Criteria.sort('createdAt', 'DESC'));
+        async loadLogs(orderId) {
+            // One search per card: with a shared limit the many API entries push the status entries out.
+            const results = await Promise.all([API_LOG_TYPES, STATUS_LOG_TYPES].map((types) => {
+                const criteria = new Criteria(1, LOG_LIMIT);
+                criteria.addFilter(Criteria.equals('orderId', orderId));
+                criteria.addFilter(Criteria.equalsAny('type', types));
+                criteria.addSorting(Criteria.sort('createdAt', 'DESC'));
 
-            return this.logRepository.search(criteria, Shopware.Context.api);
+                return this.logRepository.search(criteria, Shopware.Context.api);
+            }));
+
+            return results.flatMap((result) => [...result]);
         },
 
         async refresh(transaction) {
