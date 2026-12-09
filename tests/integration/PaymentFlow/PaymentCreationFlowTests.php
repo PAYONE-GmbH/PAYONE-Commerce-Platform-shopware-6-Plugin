@@ -154,22 +154,6 @@ trait PaymentCreationFlowTests
         self::assertSame('SHOP1-TEST-1001-2', $this->store->get(self::TX)['merchant_reference']);
     }
 
-    public function testSalesChannelPrefixFollowsTheGeneralPrefix(): void
-    {
-        $this->configValues['orderNumberAsMerchantReference']      = true;
-        $this->configValues['merchantReferencePrefix']             = 'S1-';
-        $this->configValues['merchantReferenceSalesChannelPrefix'] = 'DE-';
-        $this->cases->expects(self::once())->method('create')->willReturnCallback(
-            function ($request): CommerceCaseResultDto {
-                self::assertSame('S1-DE-TEST-1001', $request->merchantReference);
-                self::assertSame('S1-DE-TEST-1001', $request->checkout?->orderReference?->merchantReference);
-
-                return new CommerceCaseResultDto('case-test', $request->merchantReference, null, [ $this->checkout() ], null);
-            },
-        );
-        $this->pay();
-    }
-
     public function testOrderNumberReferenceTakenByAnotherTransactionGetsTheNextSuffix(): void
     {
         $this->configValues['orderNumberAsMerchantReference'] = true;

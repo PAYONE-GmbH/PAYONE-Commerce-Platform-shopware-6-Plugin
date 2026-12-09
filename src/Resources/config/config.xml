@@ -196,14 +196,6 @@
             <helpText>Prefix in front of the order number, e.g. "SHOP1-". Use a different prefix for each shop or staging system that uses the same PAYONE merchant, because PAYONE expects unique references.</helpText>
             <helpText lang="de-DE">Präfix vor der Bestellnummer, z. B. „SHOP1-“. Verwenden Sie für jeden Shop bzw. jedes Staging-System mit demselben PAYONE-Merchant ein eigenes Präfix, da PAYONE eindeutige Referenzen erwartet.</helpText>
         </input-field>
-
-        <input-field>
-            <name>merchantReferenceSalesChannelPrefix</name>
-            <label>Additional prefix of the sales channel</label>
-            <label lang="de-DE">Zusätzliches Präfix des Verkaufskanals</label>
-            <helpText>Set this in the sales channel selection at the top: it is added after the general prefix, e.g. "SHOP1-" + "DE-" + order number = SHOP1-DE-10001. Leave empty in "All Sales Channels".</helpText>
-            <helpText lang="de-DE">Im Verkaufskanal-Auswahlfeld oben je Verkaufskanal setzen: Es wird nach dem allgemeinen Präfix angehängt, z. B. „SHOP1-“ + „DE-“ + Bestellnummer = SHOP1-DE-10001. Unter „Alle Verkaufskanäle“ leer lassen.</helpText>
-        </input-field>
     </card>
 
     <card>

@@ -64,7 +64,7 @@ sequenceDiagram
 
 Retries: a new attempt after a failed payment gets the merchant reference `sw-<id>-2`, `-3`, …
 
-Optionally (plugin setting "Order number as merchant reference") the merchant reference is `<prefix><sales channel prefix><order number>`, e.g. `SHOP1-DE-10001`, with `-2`, `-3`, … for retries and further transactions of the same order. It is only used when it consists of letters, digits and `-` and is at most 32 characters long (PCP limit 40, SEPA mandate reference 35). If it fits into 20 characters it is also the payment reference (`orderReference`); otherwise that stays the first 20 characters of the transaction ID. Webhooks are matched by this reference only on an exact match.
+Optionally (plugin setting "Order number as merchant reference") the merchant reference is `<prefix><order number>`, e.g. `SHOP1-10001`, with `-2`, `-3`, … for retries and further transactions of the same order. It is only used when it consists of letters, digits and `-` and is at most 32 characters long (PCP limit 40, SEPA mandate reference 35). If it fits into 20 characters it is also the payment reference (`orderReference`); otherwise that stays the first 20 characters of the transaction ID. Webhooks are matched by this reference only on an exact match.
 
 ## Status synchronization
 

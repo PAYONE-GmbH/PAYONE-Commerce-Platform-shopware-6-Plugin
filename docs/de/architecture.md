@@ -64,7 +64,7 @@ sequenceDiagram
 
 Wiederholungen: Ein neuer Versuch nach einer fehlgeschlagenen Zahlung bekommt die Händlerreferenz `sw-<id>-2`, `-3`, …
 
-Optional (Plugin-Konfiguration „Bestellnummer als Merchant-Referenz“) ist die Händlerreferenz `<Präfix><Präfix des Verkaufskanals><Bestellnummer>`, z. B. `SHOP1-DE-10001`, mit `-2`, `-3`, … für Wiederholungen und weitere Transaktionen derselben Bestellung. Sie wird nur genutzt, wenn sie aus Buchstaben, Ziffern und `-` besteht und höchstens 32 Zeichen lang ist (PCP-Limit 40, SEPA-Mandatsreferenz 35). Passt sie in 20 Zeichen, ist sie auch die Zahlungsreferenz (`orderReference`), sonst bleiben dort die ersten 20 Zeichen der Transaktions-ID. Webhooks werden über diese Referenz nur bei exakter Übereinstimmung zugeordnet.
+Optional (Plugin-Konfiguration „Bestellnummer als Merchant-Referenz“) ist die Händlerreferenz `<Präfix><Bestellnummer>`, z. B. `SHOP1-10001`, mit `-2`, `-3`, … für Wiederholungen und weitere Transaktionen derselben Bestellung. Sie wird nur genutzt, wenn sie aus Buchstaben, Ziffern und `-` besteht und höchstens 32 Zeichen lang ist (PCP-Limit 40, SEPA-Mandatsreferenz 35). Passt sie in 20 Zeichen, ist sie auch die Zahlungsreferenz (`orderReference`), sonst bleiben dort die ersten 20 Zeichen der Transaktions-ID. Webhooks werden über diese Referenz nur bei exakter Übereinstimmung zugeordnet.
 
 ## Statusabgleich
 

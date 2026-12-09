@@ -85,14 +85,7 @@ final readonly class PaymentSettings
         if (true !== $this->value('orderNumberAsMerchantReference', $channelId)) {
             return null;
         }
-        // General prefix, then the additional prefix of the sales channel, e.g. "SHOP1-" . "DE-" . "10001".
-        $prefix = '';
-
-        foreach ([ 'merchantReferencePrefix', 'merchantReferenceSalesChannelPrefix' ] as $key) {
-            $prefix .= self::trimmed($this->value($key, $channelId));
-        }
-
-        return $prefix;
+        return self::trimmed($this->value('merchantReferencePrefix', $channelId));
     }
 
     public function value(string $key, string $channelId): mixed
