@@ -74,51 +74,6 @@ final readonly class TransactionStore
         return $record;
     }
 
-    /** @param OriginalPayment $data */
-    private function insert(string $transactionId, array $data, string $reference): void
-    {
-        $now = self::now();
-        $this->connection->executeStatement(
-            'INSERT IGNORE INTO payone_commerce_platform_transaction
-            (order_transaction_id, order_transaction_version_id, order_id, sales_channel_id, payment_method_id,
-             merchant_id, merchant_reference, environment, technical_name, amount, currency, created_at, updated_at)
-             VALUES (:transaction, :version, :order, :channel, :method, :merchant, :reference, :environment, :technical, :amount, :currency, :now, :now)',
-            [
-                'transaction' => Uuid::fromHexToBytes($transactionId),
-                'version'     => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
-                'order'       => Uuid::fromHexToBytes($data['order_id']),
-                'channel'     => Uuid::fromHexToBytes($data['sales_channel_id']),
-                'method'      => Uuid::fromHexToBytes($data['payment_method_id']),
-                'merchant'    => $data['merchant_id'],
-                'reference'   => $reference,
-                'environment' => $data['environment'],
-                'technical'   => $data['technical_name'],
-                'amount'      => $data['amount'],
-                'currency'    => $data['currency'],
-                'now'         => $now,
-            ],
-        );
-    }
-
-    /** First reference of $base from attempt $from on that no transaction row uses. */
-    private function freeReference(string $base, int $from): string
-    {
-        for ($attempt = max(1, $from); ; ++$attempt) {
-            $reference = MerchantReference::attempt($base, $attempt);
-
-            if (strlen(MerchantReference::mandate($reference)) > MerchantReference::MAX_MANDATE) {
-                throw new \RuntimeException('Too many PAYONE attempts for this transaction.');
-            }
-
-            if (false === $this->connection->fetchOne(
-                'SELECT 1 FROM payone_commerce_platform_transaction WHERE merchant_reference = :reference',
-                [ 'reference' => $reference ],
-            )) {
-                return $reference;
-            }
-        }
-    }
-
     /** @return TransactionRecord|null */
     public function get(string $id): array|null
     {
@@ -464,6 +419,51 @@ final readonly class TransactionStore
     public function require(string $id): array
     {
         return $this->get($id) ?? throw new \RuntimeException('Unknown PAYONE transaction.');
+    }
+
+    /** @param OriginalPayment $data */
+    private function insert(string $transactionId, array $data, string $reference): void
+    {
+        $now = self::now();
+        $this->connection->executeStatement(
+            'INSERT IGNORE INTO payone_commerce_platform_transaction
+            (order_transaction_id, order_transaction_version_id, order_id, sales_channel_id, payment_method_id,
+             merchant_id, merchant_reference, environment, technical_name, amount, currency, created_at, updated_at)
+             VALUES (:transaction, :version, :order, :channel, :method, :merchant, :reference, :environment, :technical, :amount, :currency, :now, :now)',
+            [
+                'transaction' => Uuid::fromHexToBytes($transactionId),
+                'version'     => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'order'       => Uuid::fromHexToBytes($data['order_id']),
+                'channel'     => Uuid::fromHexToBytes($data['sales_channel_id']),
+                'method'      => Uuid::fromHexToBytes($data['payment_method_id']),
+                'merchant'    => $data['merchant_id'],
+                'reference'   => $reference,
+                'environment' => $data['environment'],
+                'technical'   => $data['technical_name'],
+                'amount'      => $data['amount'],
+                'currency'    => $data['currency'],
+                'now'         => $now,
+            ],
+        );
+    }
+
+    /** First reference of $base from attempt $from on that no transaction row uses. */
+    private function freeReference(string $base, int $from): string
+    {
+        for ($attempt = max(1, $from); ; ++$attempt) {
+            $reference = MerchantReference::attempt($base, $attempt);
+
+            if (strlen(MerchantReference::mandate($reference)) > MerchantReference::MAX_MANDATE) {
+                throw new \RuntimeException('Too many PAYONE attempts for this transaction.');
+            }
+
+            if (false === $this->connection->fetchOne(
+                'SELECT 1 FROM payone_commerce_platform_transaction WHERE merchant_reference = :reference',
+                [ 'reference' => $reference ],
+            )) {
+                return $reference;
+            }
+        }
     }
 
     /**

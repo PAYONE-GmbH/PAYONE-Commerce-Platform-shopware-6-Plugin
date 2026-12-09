@@ -89,8 +89,7 @@ final readonly class PaymentSettings
         $prefix = '';
 
         foreach ([ 'merchantReferencePrefix', 'merchantReferenceSalesChannelPrefix' ] as $key) {
-            $value   = $this->value($key, $channelId);
-            $prefix .= is_string($value) ? trim($value) : '';
+            $prefix .= self::trimmed($this->value($key, $channelId));
         }
 
         return $prefix;
@@ -99,5 +98,10 @@ final readonly class PaymentSettings
     public function value(string $key, string $channelId): mixed
     {
         return $this->systemConfig->get(PluginConfigFactory::CONFIG_DOMAIN . '.' . $key, $channelId);
+    }
+
+    private static function trimmed(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 }

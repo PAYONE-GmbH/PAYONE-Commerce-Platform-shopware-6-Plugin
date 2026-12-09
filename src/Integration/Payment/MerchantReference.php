@@ -17,11 +17,14 @@ namespace PayoneCommercePlatform\Shopware6\Integration\Payment;
 final class MerchantReference
 {
     public const MAX_ORDER_NUMBER_REFERENCE = 32;
-    public const MAX_MANDATE                = 35;
-    public const MAX_PAYMENT_REFERENCE      = 20;
+
+    public const MAX_MANDATE = 35;
+
+    public const MAX_PAYMENT_REFERENCE = 20;
 
     private const LEGACY_PATTERN = '/^sw-[a-f0-9]{32}(-\d+)?\z/';
-    private const ALLOWED        = '/^[A-Za-z0-9][A-Za-z0-9-]*\z/';
+
+    private const ALLOWED = '/^[A-Za-z0-9][A-Za-z0-9-]*\z/';
 
     private function __construct()
     {
