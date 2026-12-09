@@ -27,9 +27,11 @@ Modul `payone-commerce_platform_log`, erreichbar über das Seitenmenü des Plugi
 
 ## Webhooks
 
-- **Tab Webhooks im Zahlungsprofil** (Rolle `pcp_log`): die Webhook-URL zum Kopieren, die im PAYONE-Portal als Webhook-Endpunkt einzutragen ist (für alle Verkaufskanäle und Profile gleich), und die empfangenen Webhooks der letzten 30 Tage zur Merchant-ID des Profils aus `payone_commerce_platform_webhook`: Empfangszeit, Ereignis, Umgebung, Merchant-ID, Event-ID; Filter nach Umgebung. Gespeichert werden nur Webhooks zu Transaktionen dieses Shops.
+Modul `payone-commerce_platform_webhook`, erreichbar über das Seitenmenü des Plugins (Rolle `pcp_log`).
+
+- **Webhook-URL** zum Kopieren, die im PAYONE-Portal als Webhook-Endpunkt einzutragen ist (für alle Verkaufskanäle und Profile gleich). Dieselbe Karte steht auch in der Plugin-Konfiguration und im Tab Webhooks jedes Zahlungsprofils.
+- **Empfangene Webhooks** der letzten 30 Tage aus `payone_commerce_platform_webhook`: Empfangszeit, Ereignis, Umgebung, Merchant-ID, Event-ID; Filter nach Umgebung. Gespeichert werden nur Webhooks zu Transaktionen dieses Shops.
 - Ein Hinweis zeigt den letzten wegen ungültiger Signatur abgelehnten Webhook (aus dem Plugin-Log), etwa bei falschem API-Key oder Secret.
-- Die Karte mit der Webhook-URL steht auch in der Plugin-Konfiguration.
 
 ## PAYONE-Tab in der Bestellung
 
