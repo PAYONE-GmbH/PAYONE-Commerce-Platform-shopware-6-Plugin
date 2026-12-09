@@ -11,13 +11,5 @@
         <p class="payone-commerce-platform-webhook-url__hint">
             {{ $t('payone-commerce-platform.webhook.url.hint') }}
         </p>
-
-        <router-link
-            v-if="canViewOverview"
-            class="payone-commerce-platform-webhook-url__link"
-            :to="{ name: 'payone.commerce_platform_webhook.list' }"
-        >
-            {{ $t('payone-commerce-platform.webhook.url.overviewLink') }}
-        </router-link>
     </div>
 {% endblock %}

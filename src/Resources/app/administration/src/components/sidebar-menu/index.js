@@ -46,14 +46,6 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                         'payone.commerce_platform_log.detail',
                     ],
                 },
-                {
-                    id: 'webhooks',
-                    label: this.$t('payone-commerce-platform.sidebar-menu.webhooks'),
-                    icon: 'regular-share',
-                    route: 'payone.commerce_platform_webhook.list',
-                    privilege: 'pcp_log.viewer',
-                    activeRoutes: [],
-                },
             ].filter((item) => this.acl.can(item.privilege));
         },
 
