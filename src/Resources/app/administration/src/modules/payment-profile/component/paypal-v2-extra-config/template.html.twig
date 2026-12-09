@@ -20,5 +20,24 @@
                 :helpText="$t('payone-commerce-platform.paypal-v2-extra-config.helpJavaScriptSdkFlow')"
             ></mt-switch>
         {% endblock %}
+
+        {% block payone_commerce_platform_paypal_v2_extra_config_pay_later %}
+            <mt-switch
+                v-model="extraConfig.payLaterEnabled"
+                bordered
+                :disabled="!extraConfig.javaScriptSdkFlow"
+                :label="$t('payone-commerce-platform.paypal-v2-extra-config.labelPayLaterEnabled')"
+                :helpText="$t('payone-commerce-platform.paypal-v2-extra-config.helpPayLaterEnabled')"
+            ></mt-switch>
+        {% endblock %}
+
+        {% block payone_commerce_platform_paypal_v2_extra_config_paypal_merchant_id %}
+            <mt-text-field
+                v-model="extraConfig.payPalMerchantId"
+                :disabled="!extraConfig.javaScriptSdkFlow"
+                :label="$t('payone-commerce-platform.paypal-v2-extra-config.labelPayPalMerchantId')"
+                :helpText="$t('payone-commerce-platform.paypal-v2-extra-config.helpPayPalMerchantId')"
+            ></mt-text-field>
+        {% endblock %}
     </mt-card>
 {% endblock %}

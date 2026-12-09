@@ -69,7 +69,51 @@ final class StorefrontTemplateTest extends TestCase
         self::assertMatchesRegularExpression('/<apple-pay-button[^>]*data-pcp-apple-pay-button[^>]*locale="de-DE"[^>]*hidden/s', $html);
 
         self::assertSame('', trim($render($apple + [ 'unavailable' => true ])));
-        self::assertSame('', trim($render([ 'submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate() ])));
+    }
+
+    public function testGooglePayButtonIsOnlyRenderedForAnAvailableGooglePay(): void
+    {
+        $twig   = self::twig();
+        $render = static fn (array $pcp): string => $twig->render(
+            'storefront/component/payment/pcp-submit.html.twig',
+            [ 'page' => [ 'extensions' => [ 'pcp' => new ArrayStruct($pcp) ] ] ],
+        );
+        $google = [ 'submitTemplate' => PaymentHandlerFactory::create('pcp_google_pay')->storefrontSubmitTemplate() ];
+
+        $html = $render($google);
+        self::assertMatchesRegularExpression('/<div[^>]*data-pcp-google-pay-button[^>]*hidden/s', $html);
+        self::assertStringNotContainsString('<script', $html);
+
+        self::assertSame('', trim($render($google + [ 'unavailable' => true ])));
+    }
+
+    public function testPayPalButtonReplacesTheSubmitButtonOnlyInTheSdkFlow(): void
+    {
+        $twig = self::twig();
+        $twig->addFilter(new TwigFilter('trans', static fn (string $value): string => $value));
+        $twig->addFunction(new \Twig\TwigFunction('path', static fn (string $route): string => '/account/order'));
+        $twig->addFunction(new \Twig\TwigFunction('asset', static fn (string $path): string => '/' . $path));
+        $render = static fn (array $pcp): string => $twig->render(
+            'storefront/component/payment/pcp-submit.html.twig',
+            [ 'page' => [ 'extensions' => [ 'pcp' => new ArrayStruct($pcp) ] ] ],
+        );
+        $handler = PaymentHandlerFactory::create('pcp_paypal_v2');
+        $paypal  = [ 'submitTemplate' => $handler->storefrontSubmitTemplate() ];
+        $options = '{"sdkUrl":"https:\/\/www.paypal.com\/sdk\/js?client-id=x\u0026a=\"b"}';
+
+        $html     = $render($paypal + [ 'submitOptions' => $options ]);
+        $document = new \DOMDocument();
+        @$document->loadHTML($html);
+        $xpath   = new \DOMXPath($document);
+        $element = $xpath->query('//*[@data-pcp-paypal-checkout]')->item(0);
+        self::assertNotNull($element);
+        self::assertSame($options, $element->getAttribute('data-pcp-paypal-options'));
+        self::assertSame(1, $xpath->query('//script[@src="/bundles/payonecommerceplatform/storefront/pcp-paypal-button.js"]')->length);
+        // No inline script: the options travel in an escaped attribute.
+        self::assertSame(0, $xpath->query('//script[not(@src)]')->length);
+
+        self::assertSame('', trim($render($paypal + [ 'submitOptions' => '[]' ])));
+        self::assertSame('', trim($render($paypal + [ 'submitOptions' => $options, 'unavailable' => true ])));
     }
 
     public function testCardFormOpensTheConnectionsToTheTokenizerOfItsEnvironment(): void

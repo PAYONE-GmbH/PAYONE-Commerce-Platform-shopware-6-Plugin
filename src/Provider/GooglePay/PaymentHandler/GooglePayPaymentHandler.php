@@ -60,6 +60,12 @@ final class GooglePayPaymentHandler extends AbstractPcpPaymentHandler
     }
 
     #[\Override]
+    public function storefrontSubmitTemplate(): string
+    {
+        return '@PayoneCommercePlatform/storefront/component/payment/provider/google-pay/button.html.twig';
+    }
+
+    #[\Override]
     protected function inputFields(): array
     {
         return [ 'walletToken' ];

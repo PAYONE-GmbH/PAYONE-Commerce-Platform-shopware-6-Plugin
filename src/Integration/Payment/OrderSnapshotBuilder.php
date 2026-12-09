@@ -209,11 +209,7 @@ final readonly class OrderSnapshotBuilder
                 lineItems: $items,
                 autoExecuteOrder: true,
                 orderReference: new TransactionReferenceDto(
-                    substr(
-                        $transaction->getId(),
-                        0,
-                        20,
-                    ),
+                    MerchantReference::payment($reference, $transaction->getId()),
                 ),
                 paymentMethod: $method,
             ),

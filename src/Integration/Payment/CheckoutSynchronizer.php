@@ -68,6 +68,12 @@ final readonly class CheckoutSynchronizer
         if (isset($record['snapshot']['requestedItems'])) {
             $snapshot['requestedItems'] = $record['snapshot']['requestedItems'];
         }
+        // Only the creation response carries the PayPal order ID of the JavaScript SDK flow; keep it for the button.
+        $payPalOrderId = $checkout->paymentResult?->payPalTransactionId ?? $record['snapshot']['payPalOrderId'] ?? null;
+
+        if (null !== $payPalOrderId && '' !== $payPalOrderId) {
+            $snapshot['payPalOrderId'] = $payPalOrderId;
+        }
         // PAYONE's state as of now: webhooks created before this are outdated (see WebhookProcessor).
         $snapshot['syncedAt'] = TransactionStore::now();
 

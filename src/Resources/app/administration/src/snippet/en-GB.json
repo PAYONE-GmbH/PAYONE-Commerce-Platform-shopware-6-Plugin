@@ -13,10 +13,7 @@
             "supported-network": {
                 "visa": "Visa",
                 "masterCard": "Mastercard",
-                "amex": "American Express",
-                "girocard": "girocard",
-                "discover": "Discover",
-                "jcb": "JCB"
+                "girocard": "girocard"
             },
             "labelDomainAssociation": "Domain verification file",
             "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association.txt file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
@@ -27,8 +24,8 @@
                 "title": "Merchant identity certificate",
                 "help": "Certificate and private key the shop uses to identify itself to Apple. Both are only stored in the shop's private filesystem and cannot be downloaded again.",
                 "saveFirst": "Save the profile to upload certificate and key.",
-                "labelCertificate": "Certificate (.cer or .pem)",
-                "labelPrivateKey": "Private key (.key or .pem)",
+                "labelCertificate": "Certificate (.pem only)",
+                "labelPrivateKey": "Private key (.key only)",
                 "labelPassphrase": "Key passphrase",
                 "helpPassphrase": "Only needed for the upload if the key is protected. The passphrase is not stored.",
                 "missing": "Not uploaded",
@@ -42,7 +39,9 @@
                 "merchantMismatch": "The certificate belongs to merchant ID {certificate}, but the profile contains a different one.",
                 "error": {
                     "invalidFile": "The file is empty or larger than 64 KB.",
-                    "invalidCertificate": "The file is not a valid certificate.",
+                    "certificateNotPem": "Upload the certificate as a PEM file (.pem). Convert the .cer file from Apple with: openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem",
+                    "privateKeyNotKey": "Upload the private key as a .key file.",
+                    "invalidCertificate": "The file is not a valid PEM certificate.",
                     "certificateExpired": "The certificate has expired.",
                     "invalidPrivateKey": "The file is not a valid private key, or the key is protected by a passphrase.",
                     "invalidPassphrase": "The key cannot be opened with this passphrase.",
@@ -161,7 +160,11 @@
             "labelAddressSelectionAtPayPal": "Allow address selection at PayPal",
             "helpAddressSelectionAtPayPal": "When enabled, the customer can choose a different shipping address during PayPal Express Checkout. When disabled, the shop's own checkout address is used. Ignored for digital-goods orders.",
             "labelJavaScriptSdkFlow": "Use PayPal JavaScript SDK flow",
-            "helpJavaScriptSdkFlow": "Whether the PayPal JavaScript SDK integration flow is used for this checkout."
+            "helpJavaScriptSdkFlow": "When enabled, the customer approves the payment after placing the order with the PayPal button in the shop instead of being redirected. In live mode this needs the PayPal merchant ID, otherwise the redirect is used.",
+            "labelPayLaterEnabled": "Show PayPal \"Pay Later\" button",
+            "helpPayLaterEnabled": "Also shows PayPal's \"Pay Later\" button in the PayPal JavaScript SDK flow.",
+            "labelPayPalMerchantId": "PayPal merchant ID (live)",
+            "helpPayPalMerchantId": "Your PayPal merchant ID (account ID, 13 characters) for the PayPal JavaScript SDK flow in live mode. In test mode PAYONE's test merchant ID is used automatically."
         },
         "wero-extra-config": {
             "cardTitle": "Wero",
@@ -192,7 +195,8 @@
             "profiles": "Profiles",
             "logs": "Logs",
             "collapse": "Collapse sidebar",
-            "expand": "Expand sidebar"
+            "expand": "Expand sidebar",
+            "webhooks": "Webhooks"
         },
         "authorization-method": {
             "inherit": "Inherit from plugin configuration",
@@ -282,7 +286,8 @@
                 "tab": {
                     "base": "General",
                     "statusMapping": "Status mapping",
-                    "log": "Log"
+                    "log": "Log",
+                    "webhook": "Webhooks"
                 },
                 "base": {
                     "identityCardTitle": "General",
@@ -435,6 +440,36 @@
             "howTo": "To update, download the ZIP from the release page and upload it under Extensions > My extensions, or run \"composer update payone-gmbh/pcp-shopware-6\" if the plugin was installed with Composer.",
             "showMore": "Show more information",
             "showLess": "Hide more information"
+        },
+        "webhook": {
+            "url": {
+                "cardTitle": "Webhook URL",
+                "label": "Webhook URL",
+                "help": "This URL is the same for all sales channels and profiles.",
+                "hint": "Register this URL as the webhook endpoint in the PAYONE portal (live and test). PAYONE signs each webhook with the API key and API secret from the plugin configuration or the payment profile.",
+                "overviewLink": "Show received webhooks"
+            },
+            "list": {
+                "title": "Webhooks",
+                "description": "Webhook URL and received PAYONE webhooks",
+                "eventsTitle": "Received webhooks",
+                "eventsSubtitle": "Webhooks for orders of this shop from the last {days} days",
+                "environmentAll": "All",
+                "refresh": "Refresh",
+                "loadError": "The webhooks could not be loaded.",
+                "emptyTitle": "No webhooks received yet",
+                "emptySubline": "As soon as PAYONE sends a webhook for an order of this shop, it appears here.",
+                "rejectionTitle": "Webhook with invalid signature rejected",
+                "rejectionText": "Last on {date}. Check API key and API secret in the plugin configuration and the payment profiles.",
+                "rejectionLink": "Open log",
+                "column": {
+                    "receivedAt": "Received at",
+                    "type": "Event",
+                    "environment": "Environment",
+                    "merchantId": "Merchant ID",
+                    "eventId": "Event ID"
+                }
+            }
         }
     },
     "global": {

@@ -433,6 +433,7 @@ final readonly class SdkResponseMapper
             $this->mapStatusDetails($payment?->getStatusOutput()),
             $this->mapMerchantAction($merchantAction),
             $externalReference,
+            $payment?->getPaymentOutput()?->getRedirectPaymentMethodSpecificOutput()?->getPaymentProduct840SpecificOutput()?->getPayPalTransactionId(),
         );
     }
 

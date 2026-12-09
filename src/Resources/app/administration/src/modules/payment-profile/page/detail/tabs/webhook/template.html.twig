@@ -1,0 +1,16 @@
+{% block payone_payment_profile_detail_webhook %}
+    <div class="payone-payment-profile-detail-webhook">
+        {% block payone_payment_profile_detail_webhook_url %}
+            <mt-card
+                position-identifier="payone-payment-profile-detail-webhook-url-card"
+                :title="$t('payone-commerce-platform.webhook.url.cardTitle')"
+            >
+                <payone-commerce-platform-webhook-url></payone-commerce-platform-webhook-url>
+            </mt-card>
+        {% endblock %}
+
+        {% block payone_payment_profile_detail_webhook_events %}
+            <payone-commerce-platform-webhook-events :profile-id="profile.id"></payone-commerce-platform-webhook-events>
+        {% endblock %}
+    </div>
+{% endblock %}

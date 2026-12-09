@@ -3,6 +3,7 @@ import './style.scss';
 import './tabs/base';
 import './tabs/status-mapping';
 import './tabs/log';
+import './tabs/webhook';
 import { INHERITED_VALUE } from '../../../../constant/inherited-value';
 
 const { Component, Mixin } = Shopware;

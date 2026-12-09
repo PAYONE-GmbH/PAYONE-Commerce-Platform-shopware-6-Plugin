@@ -67,6 +67,36 @@ export default class GooglePayProvider {
         }
     }
 
+    onReady() {
+        const checkout = this.checkout;
+        const container = document.querySelector('[data-pcp-google-pay-button]');
+
+        if (!container) {
+            return;
+        }
+
+        const extra = checkout.config.extra || {};
+        const locale = (document.documentElement.lang || '').slice(0, 2);
+        const button = this.client.createButton({
+            buttonColor: extra.buttonColor || 'default',
+            buttonType: extra.buttonType || 'pay',
+            buttonSizeMode: 'fill',
+            ...(locale ? { buttonLocale: locale } : {}),
+            allowedPaymentMethods: this.request.allowedPaymentMethods,
+            // loadPaymentData() needs the click as user gesture: requestSubmit() runs authorize() synchronously.
+            onClick: () => {
+                if (!checkout.button.disabled) {
+                    checkout.form.requestSubmit(checkout.button);
+                }
+            }
+        });
+
+        // The hidden submit button keeps its disabled state, so the Google button follows the usual checkout rules.
+        container.replaceChildren(button);
+        checkout.button.hidden = true;
+        container.hidden = false;
+    }
+
     authorize() {
         this.client.loadPaymentData(this.request)
             .then(data => {

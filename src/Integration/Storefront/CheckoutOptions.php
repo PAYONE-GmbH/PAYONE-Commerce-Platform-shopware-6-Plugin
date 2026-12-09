@@ -79,6 +79,11 @@ final readonly class CheckoutOptions
         // Template names are for Twig only and stay out of the serialized browser options.
         $options['formTemplates']  = $handler->storefrontFormTemplates();
         $options['submitTemplate'] = $handler->storefrontSubmitTemplate();
+        $options['submitOptions']  = $this->json->encode($handler->storefrontSubmitOptions(
+            $profile,
+            $environment,
+            (string) $options['currency'],
+        ));
 
         return $options;
     }

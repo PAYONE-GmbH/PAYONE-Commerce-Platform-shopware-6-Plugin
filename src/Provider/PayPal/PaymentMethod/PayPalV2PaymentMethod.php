@@ -32,6 +32,8 @@ final class PayPalV2PaymentMethod extends AbstractPcpPaymentMethod
             [
                 'addressSelectionAtPayPal' => false,
                 'javaScriptSdkFlow'        => false,
+                'payPalMerchantId'         => '',
+                'payLaterEnabled'          => false,
             ],
             PayPalV2ExtraConfig::class,
             afterOrderEnabled: true,

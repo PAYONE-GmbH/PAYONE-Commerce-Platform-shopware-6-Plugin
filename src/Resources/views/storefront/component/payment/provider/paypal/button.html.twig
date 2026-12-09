@@ -1,0 +1,18 @@
+{# PayPal JavaScript SDK button that replaces the order submit button. Rendered by pcp-submit.html.twig. #}
+{# Without the SDK flow (switched off, or no live PayPal merchant ID) the options are empty and nothing is rendered. #}
+{% set pcpPayPalOptions = page.extensions.pcp.submitOptions|default('[]') %}
+
+{% if pcpPayPalOptions not in ['[]', '{}'] %}
+    <div
+        class="pcp-paypal-checkout mt-2"
+        data-pcp-paypal-checkout
+        data-pcp-paypal-options="{{ pcpPayPalOptions }}"
+        data-pcp-paypal-fallback-url="{{ path('frontend.account.order.page') }}"
+        data-pcp-paypal-error="{{ 'payone-commerce-platform.paypalError'|trans|striptags }}"
+    >
+        <div class="alert alert-danger" role="alert" data-pcp-paypal-message hidden></div>
+        <div data-pcp-paypal-buttons></div>
+    </div>
+
+    <script src="{{ asset('bundles/payonecommerceplatform/storefront/pcp-paypal-button.js', 'asset') }}" defer></script>
+{% endif %}

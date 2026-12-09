@@ -76,8 +76,25 @@ final readonly class PaymentSettings
         return is_numeric($minutes) ? (int) $minutes * 60 : 1800;
     }
 
+    /**
+     * Prefix for merchant references from the order number, or null if the order number is not used
+     * (default: sw-<transaction id>). See {@see MerchantReference}.
+     */
+    public function merchantReferencePrefix(string $channelId): string|null
+    {
+        if (true !== $this->value('orderNumberAsMerchantReference', $channelId)) {
+            return null;
+        }
+        return self::trimmed($this->value('merchantReferencePrefix', $channelId));
+    }
+
     public function value(string $key, string $channelId): mixed
     {
         return $this->systemConfig->get(PluginConfigFactory::CONFIG_DOMAIN . '.' . $key, $channelId);
+    }
+
+    private static function trimmed(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 }

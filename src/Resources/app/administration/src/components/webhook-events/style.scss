@@ -1,0 +1,12 @@
+.payone-commerce-platform-webhook-events {
+    &__toolbar {
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+
+        .mt-field {
+            min-width: 200px;
+            margin-bottom: 0;
+        }
+    }
+}

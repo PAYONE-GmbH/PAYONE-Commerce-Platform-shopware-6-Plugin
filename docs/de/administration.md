@@ -10,6 +10,7 @@ Was das Plugin in der Shopware-Administration ergänzt. Die Quellen liegen in [s
 - **Detail, Tab Basis:** Zahlungsart (nur `pcp_*`, nach dem Anlegen fest), Verkaufskanal (leer = alle), aktiv, Merchant-ID, Autorisierungsmethode („Erben“ zeigt den aktuell geerbten Wert), Provider-Einstellungen, Live- und Test-Zugangsdaten mit je eigenem Button **Verbindung testen**. Ein gespeichertes Secret wird nie wieder angezeigt; es lässt sich ersetzen oder auf die Plugin-Konfiguration zurücksetzen.
 - **Tab Statusmapping:** die 15 Statusfelder, gruppiert nach Capture & Zahlung, Erstattung & Storno und weiteren Ereignissen. „Erben“ zeigt den geerbten Wert.
 - **Tab Log:** das Plugin-Log, gefiltert nach der Zahlungsart (Rolle `pcp_log`).
+- **Tab Webhooks:** die Webhook-URL und die empfangenen Webhooks zur Merchant-ID des Profils (eigene oder geerbte, Rolle `pcp_log`).
 - Apple-Pay-Profile haben zusätzlich das Hochladen von Zertifikat und privatem Schlüssel.
 
 Der Verbindungstest ruft den Authentifizierungs-Endpunkt von PAYONE mit den angegebenen oder wirksamen Zugangsdaten auf und loggt das Ergebnis mit dem Typ `configuration`.
@@ -23,6 +24,14 @@ Modul `payone-commerce_platform_log`, erreichbar über das Seitenmenü des Plugi
 - **Liste:** Stufe, Nachricht, Zahlungsart, Bestellung, Typ, Umgebung, Datum. Filter nach Typ (`api_request`, `webhook`, `status_sync`, `aftersales`, `configuration`, `general`), Stufe, Umgebung, Zahlungsart und Bestellung.
 - **Detail:** Metadaten, der PAYONE-Vorgang, die aufgezeichnete HTTP-Kommunikation (Request- und Response-Body, Status, Dauer) und der Kontext. Alle Daten werden vor dem Schreiben bereinigt (siehe [Daten](data.md#logs)).
 - Nur lesend; Einträge werden über die Aufbewahrung `keepLogsDays` gelöscht.
+
+## Webhooks
+
+Modul `payone-commerce_platform_webhook`, erreichbar über das Seitenmenü des Plugins (Rolle `pcp_log`).
+
+- **Webhook-URL** zum Kopieren, die im PAYONE-Portal als Webhook-Endpunkt einzutragen ist (für alle Verkaufskanäle und Profile gleich). Dieselbe Karte steht auch in der Plugin-Konfiguration und im Tab Webhooks jedes Zahlungsprofils.
+- **Empfangene Webhooks** der letzten 30 Tage aus `payone_commerce_platform_webhook`: Empfangszeit, Ereignis, Umgebung, Merchant-ID, Event-ID; Filter nach Umgebung. Gespeichert werden nur Webhooks zu Transaktionen dieses Shops.
+- Ein Hinweis zeigt den letzten wegen ungültiger Signatur abgelehnten Webhook (aus dem Plugin-Log), etwa bei falschem API-Key oder Secret.
 
 ## PAYONE-Tab in der Bestellung
 

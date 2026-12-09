@@ -28,10 +28,12 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                         'payone.payment_profile.detail.base',
                         'payone.payment_profile.detail.statusMapping',
                         'payone.payment_profile.detail.log',
+                        'payone.payment_profile.detail.webhook',
                         'payone.payment_profile.create',
                         'payone.payment_profile.create.base',
                         'payone.payment_profile.create.statusMapping',
                         'payone.payment_profile.create.log',
+                        'payone.payment_profile.create.webhook',
                     ],
                 },
                 {
@@ -43,6 +45,14 @@ Shopware.Component.register('payone-commerce-platform-sidebar-menu', {
                     activeRoutes: [
                         'payone.commerce_platform_log.detail',
                     ],
+                },
+                {
+                    id: 'webhooks',
+                    label: this.$t('payone-commerce-platform.sidebar-menu.webhooks'),
+                    icon: 'regular-share',
+                    route: 'payone.commerce_platform_webhook.list',
+                    privilege: 'pcp_log.viewer',
+                    activeRoutes: [],
                 },
             ].filter((item) => this.acl.can(item.privilege));
         },
