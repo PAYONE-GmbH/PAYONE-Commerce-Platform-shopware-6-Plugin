@@ -27,9 +27,11 @@ Module `payone-commerce_platform_log`, reached through the plugin's sidebar menu
 
 ## Webhooks
 
-- **Webhooks tab of the payment profile** (role `pcp_log`): the webhook URL to copy, which has to be registered as the webhook endpoint in the PAYONE portal (the same for all sales channels and profiles), and the webhooks received in the last 30 days for the profile's merchant ID from `payone_commerce_platform_webhook`: received at, event, environment, merchant ID, event ID; filter by environment. Only webhooks for transactions of this shop are stored.
+Module `payone-commerce_platform_webhook`, reachable from the plugin's side menu (role `pcp_log`).
+
+- **Webhook URL** to copy, which has to be registered as the webhook endpoint in the PAYONE portal (the same for all sales channels and profiles). The same card is also in the plugin configuration and in the Webhooks tab of each payment profile.
+- **Received webhooks** of the last 30 days from `payone_commerce_platform_webhook`: received at, event, environment, merchant ID, event ID; filter by environment. Only webhooks for transactions of this shop are stored.
 - A notice shows the last webhook rejected for an invalid signature (from the plugin log), e.g. after a wrong API key or secret.
-- The webhook URL card is also in the plugin configuration.
 
 ## PAYONE tab in the order
 

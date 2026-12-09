@@ -17,17 +17,28 @@ export function webhookUrl() {
 Shopware.Component.register('payone-commerce-platform-webhook-url', {
     template,
 
+    inject: ['acl'],
+
     props: {
         // Bound by the plugin configuration; not used.
         value: {
             required: false,
             default: null,
         },
+        showOverviewLink: {
+            type: Boolean,
+            required: false,
+            default: true,
+        },
     },
 
     computed: {
         url() {
             return webhookUrl();
+        },
+
+        canViewOverview() {
+            return this.showOverviewLink && this.acl.can('pcp_log.viewer');
         },
     },
 });

@@ -195,7 +195,8 @@
             "profiles": "Profile",
             "logs": "Logs",
             "collapse": "Seitenleiste einklappen",
-            "expand": "Seitenleiste ausklappen"
+            "expand": "Seitenleiste ausklappen",
+            "webhooks": "Webhooks"
         },
         "authorization-method": {
             "inherit": "Aus Plugin-Konfiguration übernehmen",
@@ -445,9 +446,12 @@
                 "cardTitle": "Webhook-URL",
                 "label": "Webhook-URL",
                 "help": "Diese URL ist für alle Verkaufskanäle und Profile gleich.",
-                "hint": "Hinterlegen Sie diese URL im PAYONE-Portal als Webhook-Endpunkt (Live und Test). PAYONE signiert jeden Webhook mit dem API-Key und API-Secret aus der Plugin-Konfiguration bzw. dem Zahlungsprofil."
+                "hint": "Hinterlegen Sie diese URL im PAYONE-Portal als Webhook-Endpunkt (Live und Test). PAYONE signiert jeden Webhook mit dem API-Key und API-Secret aus der Plugin-Konfiguration bzw. dem Zahlungsprofil.",
+                "overviewLink": "Empfangene Webhooks anzeigen"
             },
             "list": {
+                "title": "Webhooks",
+                "description": "Webhook-URL und empfangene PAYONE-Webhooks",
                 "eventsTitle": "Empfangene Webhooks",
                 "eventsSubtitle": "Webhooks zu Bestellungen dieses Shops aus den letzten {days} Tagen",
                 "environmentAll": "Alle",

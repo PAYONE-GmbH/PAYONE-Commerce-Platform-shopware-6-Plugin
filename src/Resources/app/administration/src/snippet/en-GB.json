@@ -195,7 +195,8 @@
             "profiles": "Profiles",
             "logs": "Logs",
             "collapse": "Collapse sidebar",
-            "expand": "Expand sidebar"
+            "expand": "Expand sidebar",
+            "webhooks": "Webhooks"
         },
         "authorization-method": {
             "inherit": "Inherit from plugin configuration",
@@ -445,9 +446,12 @@
                 "cardTitle": "Webhook URL",
                 "label": "Webhook URL",
                 "help": "This URL is the same for all sales channels and profiles.",
-                "hint": "Register this URL as the webhook endpoint in the PAYONE portal (live and test). PAYONE signs each webhook with the API key and API secret from the plugin configuration or the payment profile."
+                "hint": "Register this URL as the webhook endpoint in the PAYONE portal (live and test). PAYONE signs each webhook with the API key and API secret from the plugin configuration or the payment profile.",
+                "overviewLink": "Show received webhooks"
             },
             "list": {
+                "title": "Webhooks",
+                "description": "Webhook URL and received PAYONE webhooks",
                 "eventsTitle": "Received webhooks",
                 "eventsSubtitle": "Webhooks for orders of this shop from the last {days} days",
                 "environmentAll": "All",
