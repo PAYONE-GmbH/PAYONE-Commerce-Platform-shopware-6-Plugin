@@ -37,7 +37,7 @@ export default class ApplePayProvider {
         const session = new window.ApplePaySession(3, {
             countryCode: config.countryCode,
             currencyCode: config.currency,
-            supportedNetworks: config.extra.supportedNetworks || ['visa', 'masterCard', 'amex'],
+            supportedNetworks: config.extra.supportedNetworks || ['visa', 'masterCard', 'girocard'],
             merchantCapabilities: ['supports3DS'],
             total: {
                 label: config.extra.displayName || document.title,

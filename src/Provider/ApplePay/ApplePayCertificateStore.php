@@ -40,14 +40,18 @@ final readonly class ApplePayCertificateStore
     }
 
     /**
-     * Accepts the certificate as downloaded from Apple (DER, .cer) or converted to PEM.
+     * Accepts the certificate in PEM format only (convert Apple's .cer with `openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem`).
      *
      * @throws ApplePayCertificateException
      */
     public function saveCertificate(string $profileId, string $content): void
     {
         $this->assertSize($content);
-        $pem         = $this->pemBlock($content, 'CERTIFICATE') ?? $this->derToPem($content);
+        $pem = $this->pemBlock($content, 'CERTIFICATE');
+
+        if (null === $pem) {
+            throw new ApplePayCertificateException('invalidCertificate');
+        }
         $certificate = @openssl_x509_read($pem);
 
         if (false === $certificate || false === openssl_x509_export($certificate, $pem)) {
@@ -315,11 +319,6 @@ final readonly class ApplePayCertificateStore
     private function pemBlock(string $content, string $label): string|null
     {
         return preg_match('/-----BEGIN (' . $label . ')-----.+?-----END \\1-----/s', $content, $match) ? $match[0] : null;
-    }
-
-    private function derToPem(string $der): string
-    {
-        return "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
     }
 
     private function assertSize(string $content): void

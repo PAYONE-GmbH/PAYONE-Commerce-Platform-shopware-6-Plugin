@@ -25,10 +25,7 @@ final class ApplePayPaymentHandler extends AbstractPcpPaymentHandler
     private const NETWORKS = [
         'visa',
         'mastercard',
-        'amex',
         'girocard',
-        'discover',
-        'jcb',
     ];
 
     public function __construct(

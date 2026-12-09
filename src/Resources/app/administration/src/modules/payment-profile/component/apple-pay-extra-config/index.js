@@ -7,6 +7,8 @@ const { ShopwareError } = Shopware.Classes;
 const MAX_DOMAIN_ASSOCIATION_LENGTH = 65536;
 // Replaced by the certificate upload; removed on the next save so no old passphrase stays in the profile.
 const LEGACY_CERTIFICATE_FIELDS     = ['merchantCertificatePath', 'merchantPrivateKeyPath', 'merchantPrivateKeyPassphrase'];
+// Mirrors ApplePayExtraConfig::SUPPORTED_NETWORKS.
+const SUPPORTED_NETWORKS            = ['visa', 'masterCard', 'girocard'];
 
 Component.register('payone-commerce-platform-apple-pay-extra-config', {
     template,
@@ -81,10 +83,7 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
             return [
                 { value: 'visa', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.visa') },
                 { value: 'masterCard', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.masterCard') },
-                { value: 'amex', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.amex') },
                 { value: 'girocard', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.girocard') },
-                { value: 'discover', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.discover') },
-                { value: 'jcb', label: this.$t('payone-commerce-platform.apple-pay-extra-config.supported-network.jcb') },
             ];
         },
     },
@@ -102,6 +101,12 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
         LEGACY_CERTIFICATE_FIELDS.forEach((field) => {
             delete this.extraConfig[field];
         });
+
+        // Networks that are no longer offered (e.g. amex) are dropped on the next save.
+        if (Array.isArray(this.extraConfig.supportedNetworks)) {
+            this.extraConfig.supportedNetworks = this.extraConfig.supportedNetworks
+                .filter((network) => SUPPORTED_NETWORKS.includes(network));
+        }
     },
 
     methods: {
@@ -119,7 +124,7 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
             const [file] = event.target.files;
             event.target.value = '';
 
-            if (file) {
+            if (file && this.assertFileExtension(file, 'pem', 'certificateNotPem')) {
                 this.runCertificateAction(() => this.PcpApplePayCertificateService.uploadCertificate(this.profileId, file));
             }
         },
@@ -128,13 +133,23 @@ Component.register('payone-commerce-platform-apple-pay-extra-config', {
             const [file] = event.target.files;
             event.target.value = '';
 
-            if (file) {
+            if (file && this.assertFileExtension(file, 'key', 'privateKeyNotKey')) {
                 this.runCertificateAction(
                     () => this.PcpApplePayCertificateService.uploadPrivateKey(this.profileId, file, this.privateKeyPassphrase),
                 ).then(() => {
                     this.privateKeyPassphrase = '';
                 });
             }
+        },
+
+        // Certificate only as .pem, private key only as .key; the backend checks the same.
+        assertFileExtension(file, extension, errorCode) {
+            if (file.name.toLowerCase().endsWith(`.${extension}`)) {
+                return true;
+            }
+            this.certificateError = this.$t(`payone-commerce-platform.apple-pay-extra-config.certificate.error.${errorCode}`);
+
+            return false;
         },
 
         removeCertificateFile(type) {

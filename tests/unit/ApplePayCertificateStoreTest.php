@@ -25,11 +25,10 @@ class ApplePayCertificateStoreTest extends TestCase
         $this->store      = new ApplePayCertificateStore($this->filesystem, new LocalFilesystem(), 'test-app-secret');
     }
 
-    public function testCertificateAsDownloadedFromAppleAndAMatchingKeyMakeTheProfileUsable(): void
+    public function testPemCertificateAndAMatchingKeyMakeTheProfileUsable(): void
     {
         [ $certificate, $key ] = ApplePayCertificateFactory::pair();
-        // Apple hands out the certificate as DER (.cer).
-        $this->store->saveCertificate(self::PROFILE, ApplePayCertificateFactory::der($certificate));
+        $this->store->saveCertificate(self::PROFILE, $certificate);
         $this->store->savePrivateKey(self::PROFILE, $key, '');
 
         $status = $this->store->status(self::PROFILE);
@@ -132,6 +131,8 @@ class ApplePayCertificateStoreTest extends TestCase
     {
         foreach ([
             [ 'certificate', 'not a certificate', 'invalidCertificate' ],
+            // Only PEM is accepted: the DER .cer from Apple has to be converted first.
+            [ 'certificate', ApplePayCertificateFactory::der(ApplePayCertificateFactory::pair()[0]), 'invalidCertificate' ],
             [ 'certificate', '', 'invalidFile' ],
             [ 'certificate', str_repeat('A', 65537), 'invalidFile' ],
             [ 'privateKey', 'not a key', 'invalidPrivateKey' ],
