@@ -133,6 +133,7 @@ Storefront POST routes require the CSRF header `X-Pcp-Csrf`, `Sec-Fetch-Site: sa
 | POST              | `transaction/{transactionId}/refresh`                           | `order:update`                                              |
 | POST              | `transaction/{transactionId}/{action}`                          | `order:update`, `order_transaction:update`                  |
 | GET, POST         | `update-check`, `update-check/notified`                         | `system.plugin_maintain`                                    |
+| GET               | `webhooks`                                                      | `payone_commerce_platform_log:read`                         |
 | GET, POST, DELETE | `apple-pay-certificate/{profileId}[/certificate\|/private-key]` | `payone_commerce_platform_payment_profile:read` / `:update` |
 
 ## PAYONE API

@@ -196,7 +196,8 @@
             "profiles": "Profiles",
             "logs": "Logs",
             "collapse": "Collapse sidebar",
-            "expand": "Expand sidebar"
+            "expand": "Expand sidebar",
+            "webhooks": "Webhooks"
         },
         "authorization-method": {
             "inherit": "Inherit from plugin configuration",
@@ -439,6 +440,36 @@
             "howTo": "To update, download the ZIP from the release page and upload it under Extensions > My extensions, or run \"composer update payone-gmbh/pcp-shopware-6\" if the plugin was installed with Composer.",
             "showMore": "Show more information",
             "showLess": "Hide more information"
+        },
+        "webhook": {
+            "url": {
+                "cardTitle": "Webhook URL",
+                "label": "Webhook URL",
+                "help": "This URL is the same for all sales channels and profiles.",
+                "hint": "Register this URL as the webhook endpoint in the PAYONE portal (live and test). PAYONE signs each webhook with the API key and API secret from the plugin configuration or the payment profile.",
+                "overviewLink": "Show received webhooks"
+            },
+            "list": {
+                "title": "Webhooks",
+                "description": "Webhook URL and received PAYONE webhooks",
+                "eventsTitle": "Received webhooks",
+                "eventsSubtitle": "Webhooks for orders of this shop from the last {days} days",
+                "environmentAll": "All",
+                "refresh": "Refresh",
+                "loadError": "The webhooks could not be loaded.",
+                "emptyTitle": "No webhooks received yet",
+                "emptySubline": "As soon as PAYONE sends a webhook for an order of this shop, it appears here.",
+                "rejectionTitle": "Webhook with invalid signature rejected",
+                "rejectionText": "Last on {date}. Check API key and API secret in the plugin configuration and the payment profiles.",
+                "rejectionLink": "Open log",
+                "column": {
+                    "receivedAt": "Received at",
+                    "type": "Event",
+                    "environment": "Environment",
+                    "merchantId": "Merchant ID",
+                    "eventId": "Event ID"
+                }
+            }
         }
     },
     "global": {

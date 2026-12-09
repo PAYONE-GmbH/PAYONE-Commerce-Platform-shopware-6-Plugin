@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Doctrine\DBAL\Connection;
 use PayoneCommercePlatform\Shopware6\Controller\PluginConfigController;
 use PayoneCommercePlatform\Shopware6\Controller\TestConnectionController;
 use PayoneCommercePlatform\Shopware6\Controller\UpdateCheckController;
+use PayoneCommercePlatform\Shopware6\Controller\WebhookOverviewController;
 use PayoneCommercePlatform\Shopware6\Core\Payone\Contract\PayoneGatewayFactoryInterface;
 use PayoneCommercePlatform\Shopware6\Integration\Logging\ApiAudit;
 use PayoneCommercePlatform\Shopware6\Service\PaymentProfileResolver;
@@ -42,4 +44,9 @@ return static function (ContainerConfigurator $container): void {
             service(UpdateChecker::class),
             service('user_config.repository'),
         ]);
+
+    $services->set(WebhookOverviewController::class)
+        ->public()
+        ->call('setContainer', [ service('service_container') ])
+        ->args([ service(Connection::class) ]);
 };

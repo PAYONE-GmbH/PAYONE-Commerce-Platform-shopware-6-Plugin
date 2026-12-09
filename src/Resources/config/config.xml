@@ -225,6 +225,16 @@
     </card>
 
     <card>
+        <title>Webhook</title>
+        <title lang="de-DE">Webhook</title>
+
+        <!-- Shows the URL to register at PAYONE; the value stored under this name is not used. -->
+        <component name="payone-commerce-platform-webhook-url">
+            <name>webhookUrlInfo</name>
+        </component>
+    </card>
+
+    <card>
         <title>Status Mapping</title>
         <title lang="de-DE">Statusmapping</title>
 

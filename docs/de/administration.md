@@ -24,6 +24,14 @@ Modul `payone-commerce_platform_log`, erreichbar über das Seitenmenü des Plugi
 - **Detail:** Metadaten, der PAYONE-Vorgang, die aufgezeichnete HTTP-Kommunikation (Request- und Response-Body, Status, Dauer) und der Kontext. Alle Daten werden vor dem Schreiben bereinigt (siehe [Daten](data.md#logs)).
 - Nur lesend; Einträge werden über die Aufbewahrung `keepLogsDays` gelöscht.
 
+## Webhooks
+
+Modul `payone-commerce_platform_webhook`, erreichbar über das Seitenmenü des Plugins (Rolle `pcp_log`).
+
+- **Webhook-URL** zum Kopieren, die im PAYONE-Portal als Webhook-Endpunkt einzutragen ist (für alle Verkaufskanäle und Profile gleich). Dieselbe Karte steht auch in der Plugin-Konfiguration.
+- **Empfangene Webhooks** der letzten 30 Tage aus `payone_commerce_platform_webhook`: Empfangszeit, Ereignis, Umgebung, Merchant-ID, Event-ID; Filter nach Umgebung. Gespeichert werden nur Webhooks zu Transaktionen dieses Shops.
+- Ein Hinweis zeigt den letzten wegen ungültiger Signatur abgelehnten Webhook (aus dem Plugin-Log), etwa bei falschem API-Key oder Secret.
+
 ## PAYONE-Tab in der Bestellung
 
 Route `sw.order.detail.pcp` ([extensions/sw-order](../../src/Resources/app/administration/src/extensions/sw-order)), sichtbar mit `order.viewer`.
