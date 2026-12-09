@@ -26,9 +26,8 @@ final class ApplePayExtraConfigDenormalizer implements PcpExtraConfigDenormalize
         }
 
         // Profiles saved before the restriction may still list e.g. amex: only the supported networks are kept.
-        $storedNetworks    = $data['supportedNetworks'] ?? null;
-        $supportedNetworks = \is_array($storedNetworks)
-            ? array_values(array_intersect(ApplePayExtraConfig::SUPPORTED_NETWORKS, $storedNetworks))
+        $supportedNetworks = \is_array($data['supportedNetworks'] ?? null)
+            ? array_values(array_intersect(ApplePayExtraConfig::SUPPORTED_NETWORKS, (array) $data['supportedNetworks']))
             : ApplePayExtraConfig::DEFAULT_SUPPORTED_NETWORKS;
 
         return new ApplePayExtraConfig(
