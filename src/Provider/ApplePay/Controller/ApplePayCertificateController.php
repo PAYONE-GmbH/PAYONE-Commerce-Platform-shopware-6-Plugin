@@ -56,7 +56,7 @@ final readonly class ApplePayCertificateController
     public function uploadCertificate(string $profileId, Request $request, Context $context): JsonResponse
     {
         return $this->forApplePayProfile($profileId, $context, function () use ($profileId, $request): JsonResponse {
-            $this->certificates->saveCertificate($profileId, $this->uploadedContent($request));
+            $this->certificates->saveCertificate($profileId, $this->uploadedContent($request, 'pem', 'certificateNotPem'));
 
             return $this->statusResponse($profileId);
         });
@@ -73,7 +73,7 @@ final readonly class ApplePayCertificateController
         return $this->forApplePayProfile($profileId, $context, function () use ($profileId, $request): JsonResponse {
             $this->certificates->savePrivateKey(
                 $profileId,
-                $this->uploadedContent($request),
+                $this->uploadedContent($request, 'key', 'privateKeyNotKey'),
                 $request->request->getString('passphrase'),
             );
 
@@ -113,12 +113,21 @@ final readonly class ApplePayCertificateController
         }
     }
 
-    private function uploadedContent(Request $request): string
+    /**
+     * The profile accepts the certificate only as .pem and the private key only as .key file.
+     */
+    private function uploadedContent(Request $request, string $extension, string $wrongTypeError): string
     {
         $file = $request->files->get('file');
 
         if (!$file instanceof UploadedFile || !$file->isValid()) {
             throw new ApplePayCertificateException('invalidFile');
+        }
+
+        if (strtolower(pathinfo($file->getClientOriginalName(), \PATHINFO_EXTENSION)) !== $extension) {
+            $this->filesystem->remove($file->getPathname());
+
+            throw new ApplePayCertificateException($wrongTypeError);
         }
         try {
             return $this->filesystem->readFile($file->getPathname());

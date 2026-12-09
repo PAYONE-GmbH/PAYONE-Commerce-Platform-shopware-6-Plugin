@@ -13,10 +13,7 @@
             "supported-network": {
                 "visa": "Visa",
                 "masterCard": "Mastercard",
-                "amex": "American Express",
-                "girocard": "girocard",
-                "discover": "Discover",
-                "jcb": "JCB"
+                "girocard": "girocard"
             },
             "labelDomainAssociation": "Datei zur Domain-Verifizierung",
             "helpDomainAssociation": "Inhalt der Datei apple-developer-merchantid-domain-association.txt, die Apple beim Hinzufügen der Shop-Domain zur Merchant-ID bereitstellt (bei Mass Enablement von PAYONE). Der Shop liefert sie für jede Domain dieses Verkaufskanals aus.",
@@ -27,8 +24,8 @@
                 "title": "Merchant-Identity-Zertifikat",
                 "help": "Zertifikat und privater Schlüssel, mit denen sich der Shop bei Apple ausweist. Beides wird nur im privaten Dateisystem des Shops gespeichert und lässt sich nicht wieder herunterladen.",
                 "saveFirst": "Speichern Sie das Profil, um Zertifikat und Schlüssel hochzuladen.",
-                "labelCertificate": "Zertifikat (.cer oder .pem)",
-                "labelPrivateKey": "Privater Schlüssel (.key oder .pem)",
+                "labelCertificate": "Zertifikat (nur .pem)",
+                "labelPrivateKey": "Privater Schlüssel (nur .key)",
                 "labelPassphrase": "Passphrase des Schlüssels",
                 "helpPassphrase": "Nur für den Upload nötig, wenn der Schlüssel geschützt ist. Die Passphrase wird nicht gespeichert.",
                 "missing": "Nicht hinterlegt",
@@ -42,7 +39,9 @@
                 "merchantMismatch": "Das Zertifikat gehört zur Merchant-ID {certificate}, im Profil ist eine andere eingetragen.",
                 "error": {
                     "invalidFile": "Die Datei ist leer oder größer als 64 KB.",
-                    "invalidCertificate": "Die Datei ist kein gültiges Zertifikat.",
+                    "certificateNotPem": "Das Zertifikat muss als PEM-Datei (.pem) hochgeladen werden. Eine .cer-Datei von Apple wandeln Sie mit: openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem",
+                    "privateKeyNotKey": "Der private Schlüssel muss als .key-Datei hochgeladen werden.",
+                    "invalidCertificate": "Die Datei ist kein gültiges Zertifikat im PEM-Format.",
                     "certificateExpired": "Das Zertifikat ist abgelaufen.",
                     "invalidPrivateKey": "Die Datei ist kein gültiger privater Schlüssel, oder der Schlüssel ist mit einer Passphrase geschützt.",
                     "invalidPassphrase": "Der Schlüssel lässt sich mit dieser Passphrase nicht öffnen.",

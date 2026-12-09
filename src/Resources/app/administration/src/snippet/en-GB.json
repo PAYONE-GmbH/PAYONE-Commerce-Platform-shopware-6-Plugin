@@ -13,10 +13,7 @@
             "supported-network": {
                 "visa": "Visa",
                 "masterCard": "Mastercard",
-                "amex": "American Express",
-                "girocard": "girocard",
-                "discover": "Discover",
-                "jcb": "JCB"
+                "girocard": "girocard"
             },
             "labelDomainAssociation": "Domain verification file",
             "helpDomainAssociation": "Content of the apple-developer-merchantid-domain-association.txt file that Apple provides when you add the shop domain to the merchant ID (with Mass Enablement, PAYONE provides it). The shop serves it on every domain of this sales channel.",
@@ -27,8 +24,8 @@
                 "title": "Merchant identity certificate",
                 "help": "Certificate and private key the shop uses to identify itself to Apple. Both are only stored in the shop's private filesystem and cannot be downloaded again.",
                 "saveFirst": "Save the profile to upload certificate and key.",
-                "labelCertificate": "Certificate (.cer or .pem)",
-                "labelPrivateKey": "Private key (.key or .pem)",
+                "labelCertificate": "Certificate (.pem only)",
+                "labelPrivateKey": "Private key (.key only)",
                 "labelPassphrase": "Key passphrase",
                 "helpPassphrase": "Only needed for the upload if the key is protected. The passphrase is not stored.",
                 "missing": "Not uploaded",
@@ -42,7 +39,9 @@
                 "merchantMismatch": "The certificate belongs to merchant ID {certificate}, but the profile contains a different one.",
                 "error": {
                     "invalidFile": "The file is empty or larger than 64 KB.",
-                    "invalidCertificate": "The file is not a valid certificate.",
+                    "certificateNotPem": "Upload the certificate as a PEM file (.pem). Convert the .cer file from Apple with: openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem",
+                    "privateKeyNotKey": "Upload the private key as a .key file.",
+                    "invalidCertificate": "The file is not a valid PEM certificate.",
                     "certificateExpired": "The certificate has expired.",
                     "invalidPrivateKey": "The file is not a valid private key, or the key is protected by a passphrase.",
                     "invalidPassphrase": "The key cannot be opened with this passphrase.",
