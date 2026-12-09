@@ -36,9 +36,9 @@ final class WebhookOverviewController extends AbstractController
     )]
     public function list(Request $request): JsonResponse
     {
-        $page        = max(1, $request->query->getInt('page', 1));
-        $limit       = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 25)));
-        $environment = $request->query->getString('environment');
+        $page         = max(1, $request->query->getInt('page', 1));
+        $limit        = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 25)));
+        $environment  = $request->query->getString('environment');
         $environments = in_array($environment, self::ENVIRONMENTS, true) ? [ $environment ] : self::ENVIRONMENTS;
 
         $total = (int) $this->connection->fetchOne(
@@ -55,6 +55,7 @@ final class WebhookOverviewController extends AbstractController
             [ 'environments' => $environments ],
             [ 'environments' => ArrayParameterType::STRING ],
         );
+        /** @var mixed $lastRejection */
         $lastRejection = $this->connection->fetchOne(
             'SELECT MAX(created_at) FROM payone_commerce_platform_log WHERE type = :type AND message = :message',
             [ 'type' => 'webhook', 'message' => WebhookProcessor::REJECTION_MESSAGE ],
