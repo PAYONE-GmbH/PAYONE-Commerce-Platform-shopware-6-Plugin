@@ -21,7 +21,7 @@ use Shopware\Core\Framework\Context;
  */
 final readonly class WebhookProcessor
 {
-    private const REJECTION_MESSAGE = 'PAYONE webhook signature rejected. Further rejections within 5 minutes are not logged.';
+    public const REJECTION_MESSAGE = 'PAYONE webhook signature rejected. Further rejections within 5 minutes are not logged.';
 
     public function __construct(
         private WebhookKeyResolver $keys,

@@ -20,7 +20,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler(handles: CleanLogTask::class)]
 final class CleanLogTaskHandler extends ScheduledTaskHandler
 {
-    private const WEBHOOK_RETENTION_DAYS = 30;
+    public const WEBHOOK_RETENTION_DAYS = 30;
 
     /**
      * @param EntityRepository<ScheduledTaskCollection> $scheduledTaskRepository

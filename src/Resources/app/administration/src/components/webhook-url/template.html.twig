@@ -1,0 +1,15 @@
+{% block payone_commerce_platform_webhook_url %}
+    <div class="payone-commerce-platform-webhook-url">
+        <mt-text-field
+            :model-value="url"
+            :label="$t('payone-commerce-platform.webhook.url.label')"
+            :help-text="$t('payone-commerce-platform.webhook.url.help')"
+            disabled
+            copyable
+        ></mt-text-field>
+
+        <p class="payone-commerce-platform-webhook-url__hint">
+            {{ $t('payone-commerce-platform.webhook.url.hint') }}
+        </p>
+    </div>
+{% endblock %}

@@ -286,7 +286,8 @@
                 "tab": {
                     "base": "Allgemein",
                     "statusMapping": "Statusmapping",
-                    "log": "Log"
+                    "log": "Log",
+                    "webhook": "Webhooks"
                 },
                 "base": {
                     "identityCardTitle": "Allgemein",
@@ -439,6 +440,33 @@
             "howTo": "Zum Aktualisieren das ZIP von der Release-Seite herunterladen und unter Erweiterungen > Meine Erweiterungen hochladen, oder \"composer update payone-gmbh/pcp-shopware-6\" ausführen, wenn das Plugin mit Composer installiert wurde.",
             "showMore": "Weitere Informationen anzeigen",
             "showLess": "Weitere Informationen ausblenden"
+        },
+        "webhook": {
+            "url": {
+                "cardTitle": "Webhook-URL",
+                "label": "Webhook-URL",
+                "help": "Diese URL ist für alle Verkaufskanäle und Profile gleich.",
+                "hint": "Hinterlegen Sie diese URL im PAYONE-Portal als Webhook-Endpunkt (Live und Test). PAYONE signiert jeden Webhook mit dem API-Key und API-Secret aus der Plugin-Konfiguration bzw. dem Zahlungsprofil."
+            },
+            "list": {
+                "eventsTitle": "Empfangene Webhooks",
+                "eventsSubtitle": "Webhooks zu Bestellungen dieses Shops aus den letzten {days} Tagen",
+                "environmentAll": "Alle",
+                "refresh": "Aktualisieren",
+                "loadError": "Die Webhooks konnten nicht geladen werden.",
+                "emptyTitle": "Noch keine Webhooks empfangen",
+                "emptySubline": "Sobald PAYONE einen Webhook zu einer Bestellung dieses Shops schickt, erscheint er hier.",
+                "rejectionTitle": "Webhook mit ungültiger Signatur abgelehnt",
+                "rejectionText": "Zuletzt am {date}. Prüfen Sie API-Key und API-Secret in der Plugin-Konfiguration und den Zahlungsprofilen.",
+                "rejectionLink": "Zum Log",
+                "column": {
+                    "receivedAt": "Empfangen am",
+                    "type": "Ereignis",
+                    "environment": "Umgebung",
+                    "merchantId": "Merchant-ID",
+                    "eventId": "Event-ID"
+                }
+            }
         }
     },
     "global": {
